@@ -36,8 +36,9 @@ export default function ProductList({
     }),
   );
 
-  const products = query.data?.content ?? [];
-  const totalPages = query.data?.totalPages ?? 0;
+  const data = query.data;
+  const products = data?.content ?? [];
+  const totalPages = data?.totalPages ?? 0;
   const loading = query.isPending;
   const error = query.error;
 
@@ -66,8 +67,37 @@ export default function ProductList({
     );
   }
 
+  const resultCount = data?.totalElements;
+  const resultPage = data?.page;
+  const pageSize = data?.size;
+  let resultStart: number | null = null;
+  let resultEnd: number | null = null;
+
+  if (
+    typeof resultCount === "number" &&
+    Number.isFinite(resultCount) &&
+    resultCount > 0 &&
+    typeof resultPage === "number" &&
+    Number.isInteger(resultPage) &&
+    resultPage >= 0 &&
+    typeof pageSize === "number" &&
+    Number.isInteger(pageSize) &&
+    pageSize > 0
+  ) {
+    const start = resultPage * pageSize + 1;
+    if (start <= resultCount) {
+      resultStart = start;
+      resultEnd = Math.min(start + products.length - 1, resultCount);
+    }
+  }
+
   return (
     <>
+      {resultStart !== null && resultEnd !== null && (
+        <p className="mb-4 text-sm text-muted-foreground" aria-live="polite">
+          Showing {resultStart}–{resultEnd} of {resultCount} products
+        </p>
+      )}
       <ProductGrid products={products} />
       {totalPages > 1 && (
         <ProductPagination
