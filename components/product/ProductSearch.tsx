@@ -1,26 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 
 export default function ProductSearch() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const keywordFromUrl = searchParams.get("keyword") ?? "";
+  const [keyword, setKeyword] = useState(keywordFromUrl);
 
-  const [keyword, setKeyword] = useState(searchParams.get("keyword") ?? "");
+  useEffect(() => {
+    setKeyword(keywordFromUrl);
+  }, [keywordFromUrl]);
 
   function searchProduct(value = keyword) {
     const params = new URLSearchParams(searchParams.toString());
+    const nextKeyword = value.trim();
 
-    if (value.trim()) {
-      params.set("keyword", value.trim());
+    if (nextKeyword) {
+      params.set("keyword", nextKeyword);
     } else {
       params.delete("keyword");
     }
 
     params.set("page", "1");
-
     router.push(`/products?${params.toString()}`);
   }
 
@@ -57,6 +61,7 @@ export default function ProductSearch() {
       </div>
 
       <button
+        type="button"
         onClick={() => searchProduct()}
         className="shrink-0 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800"
       >
