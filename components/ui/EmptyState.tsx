@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ReactNode } from "react";
+import { ReactNode, useId } from "react";
 
 interface EmptyStateProps {
   icon?: ReactNode;
@@ -16,22 +16,37 @@ export default function EmptyState({
   actionLabel,
   actionHref,
 }: EmptyStateProps) {
+  const titleId = useId();
+  const descriptionId = useId();
+
   return (
-    <div className="py-20 text-center">
-      {icon && <div className="mb-4 flex justify-center text-gray-400">{icon}</div>}
+    <section
+      className="py-20 text-center"
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
+    >
+      {icon && (
+        <div aria-hidden="true" className="mb-4 flex justify-center text-muted">
+          {icon}
+        </div>
+      )}
 
-      <h2 className="text-3xl font-bold">{title}</h2>
+      <h2 id={titleId} className="text-3xl font-bold text-foreground">
+        {title}
+      </h2>
 
-      <p className="mt-3 text-gray-500">{description}</p>
+      <p id={descriptionId} className="mt-3 text-muted-foreground">
+        {description}
+      </p>
 
       {actionLabel && actionHref && (
         <Link
           href={actionHref}
-          className="mt-6 inline-block rounded-lg bg-black px-6 py-3 text-white"
+          className="mt-6 inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           {actionLabel}
         </Link>
       )}
-    </div>
+    </section>
   );
 }

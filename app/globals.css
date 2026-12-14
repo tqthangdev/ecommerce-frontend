@@ -2,16 +2,97 @@
 
 :root {
   color-scheme: light;
+
+  /* Semantic color tokens */
   --background: #f7f8fa;
   --surface: #ffffff;
+  --surface-muted: #f1f4f8;
   --foreground: #17202b;
-  --muted: #687586;
+  --foreground-muted: #687586;
+  --foreground-subtle: #94a3b8;
   --border: #e5e9ef;
+  --border-strong: #cbd5e1;
   --primary: #245bdb;
   --primary-hover: #1949b8;
+  --primary-active: #153d99;
+  --primary-foreground: #ffffff;
+  --success: #15803d;
+  --success-surface: #f0fdf4;
+  --warning: #b45309;
+  --warning-surface: #fffbeb;
   --danger: #dc4545;
-  --radius-card: 1rem;
-  --shadow-card: 0 12px 32px rgb(15 23 42 / 5%);
+  --danger-hover: #b91c1c;
+  --danger-surface: #fef2f2;
+  --info: #0369a1;
+  --info-surface: #f0f9ff;
+  --focus-ring: rgb(36 91 219 / 28%);
+
+  /* Typography */
+  --font-family-sans: Arial, Helvetica, sans-serif;
+  --font-family-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+  --line-height-body: 1.5;
+  --line-height-heading: 1.2;
+
+  /* Shape, elevation and spacing */
+  --ui-radius-control: 0.75rem;
+  --ui-radius-card: 1rem;
+  --ui-radius-dialog: 1.25rem;
+  --ui-radius-pill: 9999px;
+  --ui-shadow-card: 0 12px 32px rgb(15 23 42 / 5%);
+  --ui-shadow-popover: 0 16px 40px rgb(15 23 42 / 12%);
+  --space-control-x: 0.875rem;
+  --space-control-y: 0.625rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--foreground-muted);
+  --color-muted-foreground: var(--foreground-muted);
+  --color-subtle: var(--foreground-subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-surface: var(--danger-surface);
+  --color-info: var(--info);
+  --color-info-surface: var(--info-surface);
+  --font-sans: var(--font-family-sans);
+  --font-mono: var(--font-family-mono);
+  --text-xs: var(--font-size-xs);
+  --text-sm: var(--font-size-sm);
+  --text-base: var(--font-size-base);
+  --text-lg: var(--font-size-lg);
+  --text-xl: var(--font-size-xl);
+  --text-2xl: var(--font-size-2xl);
+  --text-3xl: var(--font-size-3xl);
+  --leading-normal: var(--line-height-body);
+  --leading-tight: var(--line-height-heading);
+  --radius-control: var(--ui-radius-control);
+  --radius-card: var(--ui-radius-card);
+  --radius-dialog: var(--ui-radius-dialog);
+  --radius-pill: var(--ui-radius-pill);
+  --shadow-card: var(--ui-shadow-card);
+  --shadow-popover: var(--ui-shadow-popover);
+  --spacing-control-x: var(--space-control-x);
+  --spacing-control-y: var(--space-control-y);
 }
 
 * {
@@ -26,7 +107,8 @@ body {
   min-height: 100vh;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-family-sans);
+  line-height: var(--line-height-body);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -40,17 +122,57 @@ button:disabled {
   cursor: not-allowed;
 }
 
-:where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
-  border-color: var(--border);
-  border-radius: 0.75rem;
+@layer base {
+  /* Text-like controls only; choice and special-purpose inputs stay untouched. */
+  :where(input:not([type]), input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="tel"], input[type="url"], select, textarea) {
+    min-height: 2.75rem;
+    padding: var(--space-control-y) var(--space-control-x);
+    border: 1px solid var(--border);
+    border-radius: var(--ui-radius-control);
+    background: var(--surface);
+    color: var(--foreground);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color
+      150ms ease;
+  }
+
+  :where(textarea) {
+    min-height: 6rem;
+    resize: vertical;
+  }
+
+  :where(select) {
+    padding-right: 2.5rem;
+  }
+
+  :where(input:not([type]), input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="tel"], input[type="url"], select, textarea)::placeholder {
+    color: var(--foreground-subtle);
+    opacity: 1;
+  }
+
+  :where(input:not([type]), input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="tel"], input[type="url"], select, textarea):focus-visible {
+    border-color: var(--primary);
+    outline: 0;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  :where(input:not([type]), input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="tel"], input[type="url"], select, textarea):disabled {
+    cursor: not-allowed;
+    background: var(--surface-muted);
+    color: var(--foreground-muted);
+    opacity: 0.8;
+  }
+
+  :where(input:not([type]), input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="tel"], input[type="url"], select, textarea)[aria-invalid="true"],
+  :where(input:not([type]), input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="tel"], input[type="url"], select, textarea):user-invalid {
+    border-color: var(--danger);
+  }
 }
 
-:where(input:not([type="checkbox"]):not([type="radio"]), select, textarea)::placeholder {
-  color: #94a3b8;
-}
-
-:where(a, button, input, select, textarea):focus-visible {
-  outline: 3px solid rgb(36 91 219 / 28%);
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -74,13 +196,27 @@ th {
 }
 
 @keyframes cart-shake {
-  0% { transform: rotate(0deg); }
-  15% { transform: rotate(15deg); }
-  30% { transform: rotate(-15deg); }
-  45% { transform: rotate(10deg); }
-  60% { transform: rotate(-10deg); }
-  75% { transform: rotate(5deg); }
-  100% { transform: rotate(0deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  15% {
+    transform: rotate(15deg);
+  }
+  30% {
+    transform: rotate(-15deg);
+  }
+  45% {
+    transform: rotate(10deg);
+  }
+  60% {
+    transform: rotate(-10deg);
+  }
+  75% {
+    transform: rotate(5deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
 }
 
 .animate-cart-shake {
