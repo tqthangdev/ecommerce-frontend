@@ -143,8 +143,8 @@ export default function CheckoutForm() {
       )}
 
       {/* Cart Items */}
-      <div className="space-y-4 rounded-xl border p-6">
-        <h2 className="text-xl font-bold">Order Items</h2>
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 className="text-lg font-bold tracking-tight text-slate-900">Order Items</h2>
         {items.map((item) => (
           <div key={`${item.product.id}-${item.variant.id}`} className="flex gap-4">
             <img
@@ -170,13 +170,13 @@ export default function CheckoutForm() {
 
       {/* Addresses */}
       <div
-        className={`space-y-4 rounded-xl border p-6 outline-none ${
+        className={`space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 outline-none ${
           addressError
             ? "border-red-500 bg-red-50"
-            : "border-black"
+            : "border-slate-200"
         }`}
       >
-        <h2 className="text-xl font-bold">Shipping Address</h2>
+        <h2 className="text-lg font-bold tracking-tight text-slate-900">Shipping Address</h2>
 
         {!showNewAddress && addresses.length > 0 && (
           <div className="space-y-2">
@@ -185,8 +185,8 @@ export default function CheckoutForm() {
                 key={addr.id}
                 className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition ${
                   selectedAddressId === addr.id
-                    ? "border-black bg-gray-50"
-                    : "border-gray-200 hover:border-gray-400"
+                    ? "border-blue-500 bg-blue-50/50"
+                    : "border-slate-200 hover:border-slate-300"
                 }`}
               >
                 <input
@@ -221,20 +221,20 @@ export default function CheckoutForm() {
         </button>
 
         {showNewAddress && (
-          <div className="grid grid-cols-2 gap-3 pt-2">
+          <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
             <input
               placeholder="Recipient name"
               value={newAddress.recipientName}
               onChange={(e) => setNewAddress({ ...newAddress, recipientName: e.target.value })}
               required={showNewAddress}
-              className="col-span-2 rounded border p-3"
+              className="rounded-xl border border-slate-200 p-3 sm:col-span-2"
             />
             <input
               placeholder="Phone"
               value={newAddress.phone}
               onChange={(e) => setNewAddress({ ...newAddress, phone: e.target.value })}
               required={showNewAddress}
-              className="col-span-2 rounded border p-3"
+              className="rounded-xl border border-slate-200 p-3 sm:col-span-2"
             />
             <input
               placeholder="City / Province"
@@ -247,7 +247,7 @@ export default function CheckoutForm() {
                 })
               }
               required={showNewAddress}
-              className="rounded border p-3"
+              className="rounded-xl border border-slate-200 p-3"
             />
             <input
               placeholder="District"
@@ -260,7 +260,7 @@ export default function CheckoutForm() {
                 })
               }
               required={showNewAddress}
-              className="rounded border p-3"
+              className="rounded-xl border border-slate-200 p-3"
             />
             <input
               placeholder="Ward"
@@ -269,23 +269,23 @@ export default function CheckoutForm() {
                 setNewAddress({ ...newAddress, wardName: e.target.value, wardCode: e.target.value })
               }
               required={showNewAddress}
-              className="rounded border p-3"
+              className="rounded-xl border border-slate-200 p-3"
             />
             <input
               placeholder="Street address"
               value={newAddress.streetAddress}
               onChange={(e) => setNewAddress({ ...newAddress, streetAddress: e.target.value })}
               required={showNewAddress}
-              className="col-span-2 rounded border p-3"
+              className="rounded-xl border border-slate-200 p-3 sm:col-span-2"
             />
           </div>
         )}
       </div>
 
       {/* Coupon */}
-      <div className="space-y-3 rounded-xl border p-6">
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold">Coupon</h2>
+          <h2 className="text-lg font-bold tracking-tight text-slate-900">Coupon</h2>
           <span className="text-xs text-gray-500">
             Coming soon
           </span>
@@ -297,7 +297,7 @@ export default function CheckoutForm() {
             value={couponCode}
             disabled
             onChange={(e) => setCouponCode(e.target.value)}
-            className="flex-1 rounded border p-3 bg-gray-100 cursor-not-allowed"
+            className="flex-1 rounded-xl border border-slate-200 p-3 bg-gray-100 cursor-not-allowed"
           />
           <button
             disabled
@@ -309,8 +309,8 @@ export default function CheckoutForm() {
       </div>
 
       {/* Payment Method */}
-      <div className="space-y-3 rounded-xl border p-6">
-        <h2 className="text-xl font-bold">Payment Method</h2>
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 className="text-lg font-bold tracking-tight text-slate-900">Payment Method</h2>
         <div className="space-y-2">
           {(["COD", "VNPAY", "MOMO"] as PaymentMethod[]).map((method) => {
             const disabled = method !== "COD";
@@ -320,7 +320,7 @@ export default function CheckoutForm() {
                 key={method}
                 className={`flex items-center gap-3 rounded-lg border p-4 transition ${
                   paymentMethod === method
-                    ? "border-black bg-gray-50"
+                    ? "border-blue-500 bg-blue-50/50"
                     : "border-gray-200"
                 } ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
               >
@@ -348,19 +348,19 @@ export default function CheckoutForm() {
       </div>
 
       {/* Notes */}
-      <div className="space-y-3 rounded-xl border p-6">
-        <h2 className="text-xl font-bold">Order Notes</h2>
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 className="text-lg font-bold tracking-tight text-slate-900">Order Notes</h2>
         <textarea
           placeholder="Optional notes for your order..."
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={2}
-          className="w-full rounded border p-3"
+          className="w-full rounded-xl border border-slate-200 p-3"
         />
       </div>
 
       {/* Summary */}
-      <div className="space-y-3 rounded-xl border bg-gray-50 p-6">
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
         <div className="flex justify-between text-sm">
           <span>Subtotal</span>
           <span>{subtotal.toLocaleString("vi-VN")} đ</span>
@@ -378,7 +378,7 @@ export default function CheckoutForm() {
       <button
         type="submit"
         disabled={loading || items.length === 0}
-        className="w-full rounded-lg bg-black py-4 font-bold text-white disabled:opacity-50"
+        className="w-full rounded-xl bg-blue-700 py-4 font-bold text-white transition hover:bg-blue-800 disabled:opacity-50"
       >
         {loading ? "Processing..." : "Place Order"}
       </button>

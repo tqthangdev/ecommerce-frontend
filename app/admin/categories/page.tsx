@@ -31,9 +31,9 @@ export default function AdminCategoriesPage() {
 
   return (
     <div>
-      <div className="mb-8 flex justify-between">
-        <h1 className="text-3xl font-bold">Categories</h1>
-        <Link href="/admin/categories/create" className="rounded-lg bg-black px-4 py-2 text-white">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Categories</h1>
+        <Link href="/admin/categories/create" className="inline-flex items-center justify-center rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800">
           + Add Category
         </Link>
       </div>

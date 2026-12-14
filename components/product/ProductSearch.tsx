@@ -30,7 +30,7 @@ export default function ProductSearch() {
   }
 
   return (
-    <div className="flex gap-2">
+    <div className="flex w-full gap-2 sm:w-auto">
       <div className="relative">
         <input
           value={keyword}
@@ -41,7 +41,7 @@ export default function ProductSearch() {
             }
           }}
           placeholder="Search products..."
-          className="rounded border py-2 pl-4 pr-10"
+          className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-4 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-400 sm:w-64"
         />
 
         {keyword && (
@@ -58,7 +58,7 @@ export default function ProductSearch() {
 
       <button
         onClick={() => searchProduct()}
-        className="rounded bg-black px-4 py-2 text-white"
+        className="shrink-0 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800"
       >
         Search
       </button>

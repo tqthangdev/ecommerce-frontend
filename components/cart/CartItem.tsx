@@ -59,26 +59,21 @@ export default function CartItem({ item, selected = false, onToggleSelect }: Pro
   return (
     <>
     <div
-      onClick={() => onToggleSelect?.(item.variant.id)}
-      className={`flex cursor-pointer items-center gap-4 rounded-xl border p-4 transition-all ${
+      className={`flex flex-wrap items-center gap-3 rounded-2xl border p-3 transition-all sm:flex-nowrap sm:gap-4 sm:p-4 ${
         selected
-          ? "border-red-600 shadow-md ring-2 ring-red-200"
-          : "border-gray-200 hover:border-gray-400"
+          ? "border-blue-500 bg-blue-50/40 shadow-sm ring-1 ring-blue-200"
+          : "border-slate-200 hover:border-slate-300"
       }`}
     >
       <input
         type="checkbox"
         checked={selected}
         onChange={() => onToggleSelect?.(item.variant.id)}
-        onClick={(e) => e.stopPropagation()}
         aria-label={`Select ${product.name}`}
-        className="h-5 w-5 shrink-0 cursor-pointer accent-black"
+        className="h-4 w-4 shrink-0 cursor-pointer accent-blue-700"
       />
       <button
-        onClick={(e) => {
-          e.stopPropagation();
-          setShowConfirm(true);
-        }}
+        onClick={() => setShowConfirm(true)}
         disabled={!selected}
         type="button"
         aria-label={`Remove ${product.name}`}
@@ -90,30 +85,27 @@ export default function CartItem({ item, selected = false, onToggleSelect }: Pro
         />
       </button>
 
-      <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-100"><img
+      <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100"><img
         src={thumbnail}
         alt={product.name}
         className="max-h-full max-w-full object-cover"
       /></div>
 
       <div className="min-w-0 flex-1">
-        <h3 className="truncate font-semibold">{product.name}</h3>
+        <h3 className="truncate text-sm font-semibold text-slate-900">{product.name}</h3>
 
         {(item.variant.color || item.variant.size) && (
-          <p className="mt-0.5 truncate text-sm text-gray-500">
+          <p className="mt-0.5 truncate text-xs text-slate-500">
             {[item.variant.color, item.variant.size].filter(Boolean).join(" / ")}
           </p>
         )}
 
-        <p className="mt-1 truncate text-red-600">{price.toLocaleString("vi-VN")} đ</p>
+        <p className="mt-1 truncate text-sm font-medium text-blue-700">{price.toLocaleString("vi-VN")} đ</p>
       </div>
 
       <div className="flex items-center">
         <button
-          onClick={(e) => {
-            e.stopPropagation();
-            decrease(item.variant.id);
-          }}
+          onClick={() => decrease(item.variant.id)}
           disabled={item.quantity <= 1}
           type="button"
           aria-label="Decrease quantity"
@@ -129,16 +121,12 @@ export default function CartItem({ item, selected = false, onToggleSelect }: Pro
           inputMode="numeric"
           value={item.quantity}
           onChange={(e) => handleQuantityInput(e.target.value)}
-          onClick={(e) => e.stopPropagation()}
           aria-label="Quantity"
           className="shrink-0 border-0 bg-transparent text-base font-normal text-gray-900 focus:outline-none focus:ring-0 max-w-[2.5rem] text-center"
           required
         />
         <button
-          onClick={(e) => {
-            e.stopPropagation();
-            increase(item.variant.id);
-          }}
+          onClick={() => increase(item.variant.id)}
           disabled={hasStockLimit && item.quantity >= stock}
           type="button"
           aria-label="Increase quantity"
@@ -155,8 +143,8 @@ export default function CartItem({ item, selected = false, onToggleSelect }: Pro
         </button>
       </div>
 
-      <div className="min-w-0 shrink text-right">
-        <p className="truncate text-red-600 font-semibold">{(price * item.quantity).toLocaleString("vi-VN")} đ</p>
+      <div className="ml-auto min-w-0 shrink text-right sm:ml-0">
+        <p className="truncate text-sm font-bold text-blue-700">{(price * item.quantity).toLocaleString("vi-VN")} đ</p>
       </div>
     </div>
     <ConfirmDialog

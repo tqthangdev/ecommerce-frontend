@@ -145,13 +145,13 @@ export default function AdminOrdersPage() {
   }
 
   return (
-    <div className="space-y-6 p-8">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Orders</h1>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Orders</h1>
       </div>
 
       {/* Filters */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <input
           placeholder="Search order number..."
           value={keyword}
@@ -159,7 +159,7 @@ export default function AdminOrdersPage() {
             setKeyword(e.target.value);
             setPage(0);
           }}
-          className="w-64 rounded border px-3 py-2"
+          className="w-full rounded-xl border border-slate-200 px-3 py-2.5 sm:w-64"
         />
         <select
           value={statusFilter}
@@ -167,7 +167,7 @@ export default function AdminOrdersPage() {
             setStatusFilter(e.target.value);
             setPage(0);
           }}
-          className="rounded border px-3 py-2"
+          className="rounded-xl border border-slate-200 px-3 py-2.5"
         >
           <option value="">All statuses</option>
           {ALL_STATUSES.map((s) => (
@@ -185,7 +185,7 @@ export default function AdminOrdersPage() {
         <p className="py-10 text-center text-gray-500">{msg.noOrders}</p>
       ) : (
         <>
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><table className="w-full min-w-[900px] text-sm">
             <thead>
               <tr className="border-b text-left font-medium text-gray-500">
                 <th className="pr-4 pb-3">Order #</th>
@@ -199,7 +199,7 @@ export default function AdminOrdersPage() {
             </thead>
             <tbody>
               {(data?.content ?? []).map((order) => (
-                <tr key={order.id} className="border-b hover:bg-gray-50">
+                <tr key={order.id} className="border-b hover:bg-slate-50">
                   <td className="py-3 pr-4">
                     <Link
                       href={`/admin/orders/${order.id}`}
@@ -261,7 +261,7 @@ export default function AdminOrdersPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
 
           {/* Pagination */}
           {data.totalPages > 1 && (

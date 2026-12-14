@@ -28,8 +28,8 @@ export default function ProductCard({ product }: Props) {
   const [modalOpen, setModalOpen] = useState(false);
 
   return (
-    <div className="group/card flex h-full flex-col overflow-hidden rounded-lg border border-black bg-white transition-all duration-300 hover:border-red-600 hover:shadow-lg">
-      <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-gray-100 p-4">
+    <div className="group/card flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl">
+      <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-slate-50 p-4">
         <img
           src={thumbnail}
           alt={product.name}
@@ -37,11 +37,11 @@ export default function ProductCard({ product }: Props) {
         />
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <p className="mb-2 text-xs uppercase tracking-wide text-gray-400">
+        <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
           {product.category?.name}
         </p>
         <h2
-          className="line-clamp-1 text-base font-bold leading-7 text-gray-900"
+          className="line-clamp-2 min-h-12 text-sm font-semibold leading-6 text-slate-900"
           title={product.name}
         >
           {product.name}
@@ -49,15 +49,15 @@ export default function ProductCard({ product }: Props) {
         <div className="mt-3">
           {hasSale ? (
             <>
-              <span className="mr-2 text-sm text-gray-400 line-through">
+              <span className="mr-2 text-sm text-slate-400 line-through">
                 {(minPrice ?? 0).toLocaleString("vi-VN")} đ
               </span>
-              <span className="block text-xl font-bold text-red-600">
+              <span className="block text-lg font-bold text-blue-700">
                 {salePrice.toLocaleString("vi-VN")} đ
               </span>
             </>
           ) : (
-            <span className="block text-xl font-bold text-red-600">
+            <span className="block text-lg font-bold text-blue-700">
               {(minPrice ?? 0).toLocaleString("vi-VN")} đ
             </span>
           )}
@@ -76,7 +76,7 @@ export default function ProductCard({ product }: Props) {
             icon={<Eye size={18} />}
             label="View"
             expandedWidthClass="hover:w-22"
-            className="border border-black"
+            className="border border-slate-200"
           />
         </div>
       </div>

@@ -22,7 +22,7 @@ export default function ProductSort() {
     <select
       value={sort}
       onChange={(e) => changeSort(e.target.value)}
-      className="rounded border px-3 py-2"
+      className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-400"
     >
       <option value="popular">Popular</option>
       <option value="CREATED_AT,desc">Newest</option>

@@ -18,26 +18,24 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden w-64 shrink-0 border-r bg-white md:block">
-      <div className="flex h-20 items-center border-b px-6">
-        <Link href="/admin" className="text-2xl font-black tracking-tight">
-          Shopora <span className="text-gray-400">Admin</span>
+    <aside className="w-full shrink-0 border-b border-slate-200 bg-white md:sticky md:top-0 md:h-screen md:w-64 md:border-b-0 md:border-r">
+      <div className="flex h-16 items-center border-b border-slate-100 px-5 md:h-20 md:px-6">
+        <Link href="/admin" className="text-xl font-black tracking-tight text-slate-950">
+          Shopora <span className="font-semibold text-slate-400">Admin</span>
         </Link>
       </div>
-
-      <nav className="space-y-1 p-4">
+      <nav aria-label="Admin navigation" className="flex gap-1 overflow-x-auto p-2 md:block md:space-y-1 md:overflow-visible md:p-4">
         {navItems.map(({ href, label, icon: Icon, exact }) => {
           const isActive = exact ? pathname === href : pathname.startsWith(href);
           return (
             <Link
               key={href}
               href={href}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-                isActive ? "bg-black text-white" : "text-gray-600 hover:bg-gray-100"
-              }`}
+              aria-current={isActive ? "page" : undefined}
+              className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors md:gap-3 ${isActive ? "bg-blue-700 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"}`}
             >
-              <Icon size={18} />
-              {label}
+              <Icon size={17} />
+              <span>{label}</span>
             </Link>
           );
         })}

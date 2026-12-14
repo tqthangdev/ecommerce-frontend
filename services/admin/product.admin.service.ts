@@ -58,9 +58,11 @@ export const createProduct = (
     {} as Product
   );
 
+export type ProductUpdatePayload = Omit<ProductPayload, "variants">;
+
 export const updateProduct = (
   id: number,
-  payload: ProductPayload
+  payload: ProductUpdatePayload
 ): Promise<Product> =>
   request(
     api.put<ApiResponse<Product>>(`/api/admin/products/${id}`, payload),

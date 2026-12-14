@@ -13,16 +13,16 @@ export default function CartSummary() {
   );
 
   return (
-    <div className="rounded-xl border p-6">
-      <h2 className="mb-5 text-xl font-bold">Order Summary</h2>
+    <div className="h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 className="mb-5 text-lg font-bold text-slate-900">Order Summary</h2>
 
       <div className="flex justify-between text-lg">
         <span>Total</span>
 
-        <span className="font-bold text-red-600">{total.toLocaleString("vi-VN")} ₫</span>
+        <span className="font-bold text-blue-700">{total.toLocaleString("vi-VN")} ₫</span>
       </div>
 
-      <Link href="/checkout" className="mt-6 block rounded-lg bg-black py-3 text-center text-white">
+      <Link href="/checkout" className="mt-6 block rounded-xl bg-blue-700 py-3.5 text-center text-sm font-semibold text-white transition hover:bg-blue-800">
         Checkout
       </Link>
     </div>

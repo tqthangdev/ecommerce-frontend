@@ -186,42 +186,74 @@ api.interceptors.response.use(
   }
 );
 
+function safeErrorText(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const raw = value.trim();
+  // Reject HTML documents/fragments before normalization; never expose markup.
+  if (/<!doctype\s+html|<html\b|<head\b|<body\b|<script\b|<style\b|<\/?[a-z][^>]*>/i.test(raw)) return undefined;
+  const text = raw.replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ").trim();
+  if (!text || text.length > 500) return undefined;
+  if (/stack trace| at [\w.$]+ \(.*:\d+:\d+\)/i.test(text)) return undefined;
+  if (/bearer\s+[a-z0-9._~-]+|access[_ -]?token|refresh[_ -]?token|password\s*[:=]/i.test(text)) return undefined;
+  return text;
+}
+
+function extractErrorText(value: unknown, depth = 0): string | undefined {
+  if (depth > 3 || value == null) return undefined;
+  const direct = safeErrorText(value);
+  if (direct) return direct;
+  if (Array.isArray(value)) {
+    const messages = value.map((item) => extractErrorText(item, depth + 1)).filter((item): item is string => !!item);
+    return messages.length ? [...new Set(messages)].join("; ") : undefined;
+  }
+  if (typeof value !== "object") return undefined;
+  const record = value as Record<string, unknown>;
+  for (const key of ["message", "defaultMessage", "detail", "error", "reason"]) {
+    const message = extractErrorText(record[key], depth + 1);
+    if (message) return message;
+  }
+  for (const key of ["errors", "fieldErrors", "violations", "details", "data"]) {
+    const message = extractErrorText(record[key], depth + 1);
+    if (message) return message;
+  }
+  const fieldMessages = Object.entries(record).map(([field, item]) => {
+    const message = extractErrorText(item, depth + 1);
+    return message ? field + ": " + message : undefined;
+  }).filter((item): item is string => !!item);
+  return fieldMessages.length ? fieldMessages.join("; ") : undefined;
+}
+
+function extractValidationDetails(value: unknown): string | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const record = value as Record<string, unknown>;
+  const details = ["errors", "fieldErrors", "violations", "details"].map((key) => extractErrorText(record[key])).filter((message): message is string => !!message);
+  return details.length ? [...new Set(details)].join("; ") : undefined;
+}
+
 export function getErrorMessage(err: unknown): string {
-  if (axios.isCancel(err)) {
-    return "";
-  }
-
+  if (axios.isCancel(err)) return "";
   if (axios.isAxiosError(err)) {
-    if (!err.response) {
-      return msg.unableToConnect;
+    const status = err.response?.status;
+    const data = err.response?.data;
+    const record = data && typeof data === "object" ? data as Record<string, unknown> : undefined;
+    const topLevelMessage = safeErrorText(record?.message);
+    const validationDetails = extractValidationDetails(data);
+    const message = [topLevelMessage, validationDetails].filter((item): item is string => !!item).filter((item, index, all) => all.indexOf(item) === index).join(" · ") || extractErrorText(data);
+    let fallback: string;
+    switch (status) {
+      case 401: fallback = msg.sessionExpired; break;
+      case 403: fallback = msg.noPermission; break;
+      case 404: fallback = msg.resourceNotFound; break;
+      case 429: fallback = msg.tooManyAttempts; break;
+      case 500: fallback = msg.internalServerError; break;
+      default: fallback = err.response ? msg.requestFailed : msg.unableToConnect;
     }
-
-    const data = err.response.data as ApiResponse<unknown> | undefined;
-
-    switch (err.response.status) {
-      case 401:
-        return data?.message || msg.sessionExpired;
-
-      case 403:
-        return data?.message || msg.noPermission;
-
-      case 404:
-        return data?.message || msg.resourceNotFound;
-
-      case 429:
-        return data?.message || msg.tooManyAttempts;
-
-      case 500:
-        return msg.internalServerError;
-
-      default:
-        return data?.message || msg.requestFailed;
-    }
+    const parts = [message || fallback];
+    if (status) parts.push("HTTP " + status);
+    const traceId = safeErrorText(record?.traceId);
+    if (traceId) parts.push("Trace ID: " + traceId);
+    return parts.join(" · ");
   }
-
-  if (err instanceof Error) {
-    return err.message;
-  }
-
-  return msg.somethingWentWrong;
+  const message = err instanceof Error ? safeErrorText(err.message) : undefined;
+  return message || msg.somethingWentWrong;
 }

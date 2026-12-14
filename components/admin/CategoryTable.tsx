@@ -50,20 +50,20 @@ export default function CategoryTable({ categories, onDeleted }: Props) {
 
   return (
     <>
-      <div className="overflow-hidden rounded-xl border bg-white">
-        <table className="w-full">
-          <thead className="bg-gray-100">
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <table className="w-full min-w-[640px]">
+          <thead className="bg-slate-50">
             <tr>
-              <th className="p-4 text-left">Name</th>
+              <th className="p-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Name</th>
               <th className="p-4 text-left">Slug</th>
               <th className="p-4 text-left">Status</th>
-              <th className="p-4">Action</th>
+              <th className="p-4 text-sm">Action</th>
             </tr>
           </thead>
 
           <tbody>
             {categories.map((category) => (
-              <tr key={category.id} className="border-t">
+              <tr key={category.id} className="border-t border-slate-100 transition-colors hover:bg-slate-50">
                 <td className="p-4">{category.name}</td>
 
                 <td className="p-4 text-gray-500">{category.slug}</td>
@@ -81,14 +81,14 @@ export default function CategoryTable({ categories, onDeleted }: Props) {
                 <td className="space-x-3 p-4 text-center">
                   <Link
                     href={`/admin/categories/${category.id}/edit`}
-                    className="text-blue-600 hover:underline"
+                    className="font-medium text-blue-700 hover:text-blue-900 hover:underline"
                   >
                     Edit
                   </Link>
 
                   <button
                     onClick={() => handleDelete(category.id, category.name)}
-                    className="text-red-600 hover:underline"
+                    className="font-medium text-red-600 hover:text-red-700 hover:underline"
                   >
                     Delete
                   </button>

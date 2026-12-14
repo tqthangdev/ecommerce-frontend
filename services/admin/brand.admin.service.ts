@@ -21,14 +21,14 @@ export interface BrandPayload {
 export const getBrands = () =>
   request(
     api.get<ApiResponse<SpringPage<Brand>>>("/api/admin/brands", {
-      params: { page: 0, size: 100, sort: "name,asc" },
+      params: { page: 0, size: 50, sort: "name,asc" },
     }),
     {
       content: [],
       totalElements: 0,
       totalPages: 0,
       number: 0,
-      size: 100,
+      size: 50,
       last: true,
     }
   ).then((page) => page?.content ?? []);

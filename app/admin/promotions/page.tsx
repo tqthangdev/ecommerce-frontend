@@ -40,19 +40,19 @@ export default function PromotionsPage() {
 
   return (
     <div>
-      <div className="mb-8 flex justify-between">
-        <h1 className="text-3xl font-bold">Promotions</h1>
-        <Link href="/admin/promotions/create" className="rounded-lg bg-black px-4 py-2 text-white">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Promotions</h1>
+        <Link href="/admin/promotions/create" className="inline-flex items-center justify-center rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800">
           + Add Promotion
         </Link>
       </div>
 
       {promotions.length === 0 ? (
-        <p className="rounded-xl border bg-white p-6 text-gray-500">No promotions yet.</p>
+        <p className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 text-gray-500">No promotions yet.</p>
       ) : (
-        <div className="overflow-hidden rounded-xl border bg-white">
-          <table className="w-full">
-            <thead className="bg-gray-100">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <table className="w-full min-w-[760px]">
+            <thead className="bg-slate-50">
               <tr>
                 <th className="p-4 text-left">Name</th>
                 <th className="p-4 text-left">Discount</th>
@@ -64,7 +64,7 @@ export default function PromotionsPage() {
             </thead>
             <tbody>
               {promotions.map((p) => (
-                <tr key={p.id} className="border-t">
+                <tr key={p.id} className="border-t border-slate-100">
                   <td className="p-4 font-medium">{p.name}</td>
                   <td className="p-4">
                     {p.discountType === "PERCENTAGE"
@@ -82,7 +82,7 @@ export default function PromotionsPage() {
                       className={`rounded-full px-2 py-1 text-xs ${
                         p.active && !p.expired
                           ? "bg-green-100 text-green-700"
-                          : "bg-gray-100 text-gray-500"
+                          : "bg-slate-50 text-gray-500"
                       }`}
                     >
                       {p.active && !p.expired ? "Active" : p.expired ? "Expired" : "Inactive"}

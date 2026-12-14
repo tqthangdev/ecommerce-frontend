@@ -115,7 +115,7 @@ export default function UsersPage() {
       </div>
 
       <div className="rounded-lg border bg-white p-6 shadow-sm">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-lg font-semibold">
             User List
           </h2>

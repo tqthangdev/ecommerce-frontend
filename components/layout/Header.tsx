@@ -13,31 +13,22 @@ import {
 
 import { useCartStore } from "@/stores/cart.store";
 import { useAuthStore } from "@/stores/auth.store";
-
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-
 import { logout as logoutApi } from "@/lib/auth.service";
 import { canAccessAdmin } from "@/lib/permission";
 
 export default function Header() {
   const pathname = usePathname();
-
-  const isHome = pathname === "/";
-
   const items = useCartStore((state) => state.items);
   const cartCount = items.length;
   const quantityItemInCart = items.reduce((sum, item) => sum + item.quantity, 0);
   const previousQuantityItemInCart = useRef(quantityItemInCart);
   const [cartShake, setCartShake] = useState(false);
-
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
-
   const canAdmin = canAccessAdmin(user?.roles);
-
   const [menuOpen, setMenuOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
-
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -46,44 +37,27 @@ export default function Header() {
         setMenuOpen(false);
       }
     }
-
     document.addEventListener("mousedown", handleClickOutside);
-
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   useEffect(() => {
     if (quantityItemInCart > previousQuantityItemInCart.current) {
       setCartShake(true);
-
-      const timer = setTimeout(() => {
-        setCartShake(false);
-      }, 600);
-
+      const timer = setTimeout(() => setCartShake(false), 600);
       previousQuantityItemInCart.current = quantityItemInCart;
-
       return () => clearTimeout(timer);
     }
-
     previousQuantityItemInCart.current = quantityItemInCart;
   }, [quantityItemInCart]);
 
   const initials = user?.name
-    ? user.name
-        .split(" ")
-        .map((part) => part[0])
-        .slice(0, 2)
-        .join("")
-        .toUpperCase()
+    ? user.name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase()
     : "";
-
-  function handleLogout() {
-    setMenuOpen(false);
-    setShowLogoutConfirm(true);
-  }
 
   async function confirmLogout() {
     setShowLogoutConfirm(false);
+    setMenuOpen(false);
     try {
       await logoutApi();
     } finally {
@@ -92,129 +66,64 @@ export default function Header() {
     }
   }
 
-  function cancelLogout() {
-    setShowLogoutConfirm(false);
-  }
+  const navLinkClass = (href: string) =>
+    `text-sm font-medium transition-colors ${pathname === href || (href !== "/" && pathname.startsWith(href)) ? "text-blue-700" : "text-slate-600 hover:text-slate-950"}`;
 
   return (
     <>
-      <header
-        className={`sticky top-0 z-50 w-full border-b backdrop-blur-md ${
-          isHome
-            ? "-mt-20 border-white/10 bg-transparent text-white"
-            : "border-gray-200 bg-white/90 text-gray-900"
-        }`}
-      >
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
-          <Link
-            href="/"
-            className={`text-3xl font-black tracking-tight ${
-              isHome ? "text-white" : "text-black"
-            }`}
-          >
-            Shopora
+      <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 text-slate-900 shadow-[0_2px_12px_rgb(15_23_42/3%)] backdrop-blur">
+        <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-5 px-4 sm:px-6">
+          <Link href="/" className="shrink-0 text-2xl font-black tracking-tight text-slate-950">
+            Shopora<span className="text-blue-700">.</span>
           </Link>
 
-          <nav className="flex items-center gap-8">
-            <Link
-              href="/products"
-              className={
-                isHome
-                  ? "text-gray-300 hover:text-white"
-                  : "text-gray-600 hover:text-black"
-              }
-            >
-              Products
-            </Link>
-
-            <Link
-              href="/cart"
-              className={isHome ? "text-white" : "text-gray-900"}
-            >
-              <div
-                className={`relative ${
-                  cartShake ? "animate-cart-shake" : ""
-                }`}
-                id="cart-icon-target"
-              >
-                <ShoppingCart size={26} />
-
-                {cartCount > 0 && (
-                  <span
-                    className="
-                      absolute
-                      -right-3
-                      -top-3
-                      flex
-                      h-5
-                      w-5
-                      items-center
-                      justify-center
-                      rounded-full
-                      bg-red-500
-                      text-xs
-                      text-white
-                    "
-                  >
-                    {cartCount}
-                  </span>
-                )}
-              </div>
+          <nav aria-label="Main navigation" className="flex items-center gap-4 sm:gap-7">
+            <Link href="/products" className={navLinkClass("/products")}>Products</Link>
+            <Link href="/cart" aria-label={`Shopping cart, ${cartCount} products`} className="relative rounded-xl p-2 text-slate-700 transition hover:bg-slate-100 hover:text-slate-950">
+              <ShoppingCart size={21} className={cartShake ? "animate-cart-shake" : ""} />
+              {cartCount > 0 && (
+                <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-blue-700 px-1 text-[10px] font-bold text-white">
+                  {cartCount}
+                </span>
+              )}
             </Link>
 
             {user ? (
               <div ref={menuRef} className="relative">
                 <button
+                  type="button"
                   onClick={() => setMenuOpen((v) => !v)}
-                  className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold ${
-                    isHome
-                      ? "bg-white text-black"
-                      : "bg-black text-white"
-                  }`}
+                  aria-expanded={menuOpen}
+                  aria-label="Open account menu"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-slate-900 text-xs font-bold text-white transition hover:bg-blue-700"
                 >
                   {initials}
                 </button>
-
                 {menuOpen && (
-                  <div className="absolute right-0 mt-3 w-56 overflow-hidden rounded-xl border bg-white shadow-lg text-black">
-                    <div className="border-b px-4 py-3">
-                      <p className="truncate text-sm font-medium">{user.name}</p>
-                      <p className="truncate text-xs text-gray-500">{user.email}</p>
+                  <div className="absolute right-0 mt-3 w-60 overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-xl">
+                    <div className="border-b border-slate-100 px-4 py-3">
+                      <p className="truncate text-sm font-semibold">{user.name}</p>
+                      <p className="truncate text-xs text-slate-500">{user.email}</p>
                     </div>
-
-                    <div className="py-1">
-                      {canAdmin  && (
-                        <Link
-                          href="/admin"
-                          onClick={() => setMenuOpen(false)}
-                          className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-gray-50"
-                        >
-                          <LayoutDashboard size={16} />
-                          Admin Dashboard
+                    <div className="p-1.5">
+                      {canAdmin && (
+                        <Link href="/admin" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm hover:bg-slate-50">
+                          <LayoutDashboard size={16} /> Admin Dashboard
                         </Link>
                       )}
-                      <Link
-                        href="/orders"
-                        onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-gray-50"
-                      >
-                        <ShoppingBag size={16} />
-                        My Orders
+                      <Link href="/orders" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm hover:bg-slate-50">
+                        <ShoppingBag size={16} /> My Orders
                       </Link>
-                      <button
-                        onClick={handleLogout}
-                        className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-red-600 hover:bg-red-50"
-                      >
-                        <LogOut size={16} />
-                        Logout
+                      <button type="button" onClick={() => { setMenuOpen(false); setShowLogoutConfirm(true); }} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-red-600 hover:bg-red-50">
+                        <LogOut size={16} /> Logout
                       </button>
                     </div>
                   </div>
                 )}
               </div>
             ) : (
-              <Link href="/login">
-                <User size={26} />
+              <Link href="/login" aria-label="Sign in" className="rounded-xl p-2 text-slate-700 transition hover:bg-slate-100 hover:text-slate-950">
+                <User size={21} />
               </Link>
             )}
           </nav>

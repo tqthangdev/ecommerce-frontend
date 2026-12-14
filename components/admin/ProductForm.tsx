@@ -28,6 +28,7 @@ import Loading from "@/components/ui/Loading";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import BackButton from "@/components/ui/BackButton";
 import { msg } from "@/lib/messages";
+import { getErrorMessage } from "@/lib/api";
 
 const PRICE_UNIT_MULTIPLIER: Record<string, number> = {
   million: 1_000_000,
@@ -87,11 +88,30 @@ export default function ProductForm({ productId }: Props) {
   useEffect(() => {
     async function loadOptions() {
       try {
-        const [cats, brs] = await Promise.all([getCategories(), getBrands()]);
-        setCategories(cats);
-        setBrands(brs);
-        if (cats.length > 0) setCategoryId((prev) => prev || String(cats[0].id));
-        if (brs.length > 0) setBrandId((prev) => prev || String(brs[0].id));
+        const [categoriesResult, brandsResult] = await Promise.allSettled([
+          getCategories(),
+          getBrands(),
+        ]);
+        if (categoriesResult.status === "fulfilled") {
+          const cats = categoriesResult.value;
+          setCategories(cats);
+          if (cats.length > 0) setCategoryId((prev) => prev || String(cats[0].id));
+        }
+        if (brandsResult.status === "fulfilled") {
+          const brs = brandsResult.value;
+          setBrands(brs);
+          if (brs.length > 0) setBrandId((prev) => prev || String(brs[0].id));
+        }
+
+        const failures = [
+          categoriesResult.status === "rejected"
+            ? `Categories: ${getErrorMessage(categoriesResult.reason)}`
+            : undefined,
+          brandsResult.status === "rejected"
+            ? `Brands: ${getErrorMessage(brandsResult.reason)}`
+            : undefined,
+        ].filter((message): message is string => !!message);
+        if (failures.length) setError(`Could not load product options. ${failures.join(" · ")}`);
       } finally {
         setLoadingOptions(false);
       }
@@ -111,6 +131,8 @@ export default function ProductForm({ productId }: Props) {
         setBrandId(String(p.brand.id));
         setActive(p.active);
         setFeatured(p.featured);
+      } catch (err) {
+        setError(`Could not load product: ${getErrorMessage(err)}`);
       } finally {
         setLoading(false);
       }
@@ -147,7 +169,7 @@ export default function ProductForm({ productId }: Props) {
       };
 
       if (isEdit && productId) {
-        await updateProduct(productId, { ...basePayload, variants: [] });
+        await updateProduct(productId, basePayload);
       } else {
         const created = await createProduct({
           ...basePayload,
@@ -171,7 +193,7 @@ export default function ProductForm({ productId }: Props) {
 
       router.push("/admin/products");
     } catch (err) {
-      setError(msg.saveProductFailed);
+      setError(`${isEdit ? "Could not update product" : "Could not create product"}: ${getErrorMessage(err)}`);
     } finally {
       setSaving(false);
     }
@@ -514,12 +536,7 @@ function EditVariantsSection({
       }
       resetForm();
     } catch (err: unknown) {
-      setError(
-        (err as Error)?.message ||
-        (editingId !== null || editingKey !== null
-          ? msg.failedToUpdateVariant
-          : msg.failedToAddVariant)
-      );
+      setError(`${editingId !== null || editingKey !== null ? msg.failedToUpdateVariant : msg.failedToAddVariant}: ${getErrorMessage(err)}`);
     } finally {
       setSubmitting(false);
     }
@@ -532,7 +549,7 @@ function EditVariantsSection({
           <tr className="border-b text-gray-500">
             <th className="py-2">SKU</th>
             <th className="py-2">Color</th>
-            <th className="py-2">Size</th>
+            <th className="py-2">Variant</th>
             <th className="py-2">Price</th>
             <th className="py-2">Stock</th>
             <th className="py-2">Active</th>
@@ -614,10 +631,10 @@ function EditVariantsSection({
             />
           </div>
           <div className="flex-1">
-            <label className="mb-1 block text-xs font-medium text-gray-500">Size</label>
+            <label className="mb-1 block text-xs font-medium text-gray-500">Variant</label>
             <input
               className="w-full rounded-lg border p-2"
-              placeholder="Size"
+              placeholder="Variant (e.g. 32GB, 1TB, WUXGA OLED)"
               value={size}
               onChange={(e) => setSize(e.target.value)}
             />
@@ -734,8 +751,8 @@ function EditImagesSection({
     try {
       await uploadImage(product.id, file);
       onChanged();
-    } catch (err: any) {
-      setError(err?.message || msg.uploadImageFailed);
+    } catch (err: unknown) {
+      setError(`${msg.uploadImageFailed}: ${getErrorMessage(err)}`);
     } finally {
       setUploading(false);
     }
@@ -749,8 +766,8 @@ function EditImagesSection({
       await addImageByUrl(product.id, imageUrl.trim());
       setImageUrl("");
       onChanged();
-    } catch (err: any) {
-      setError(err?.message || msg.addImageFailed);
+    } catch (err: unknown) {
+      setError(`${msg.addImageFailed}: ${getErrorMessage(err)}`);
     } finally {
       setSubmittingUrl(false);
     }

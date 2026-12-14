@@ -32,8 +32,8 @@ export default function ProductDetail({ product }: Props) {
   return (
     <>
       <BackButton className="mb-3" label="Back" path="/products" />
-      <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
-        <div className="flex aspect-square items-center justify-center rounded-xl bg-gray-100 p-8">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-12">
+        <div className="flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
           <img
             src={mainImage}
             alt={product.name}
@@ -43,32 +43,26 @@ export default function ProductDetail({ product }: Props) {
           />
         </div>
 
-        <div className="flex flex-col justify-center space-y-6">
-          <h1 className="text-4xl font-bold">
+        <div className="flex flex-col justify-center space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
             {product.name}
           </h1>
 
           <div className="flex flex-wrap gap-2">
             {product.category?.name && (
-              <span className="rounded bg-gray-100 px-3 py-1 text-sm">
+              <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
                 {product.category.name}
               </span>
             )}
 
             {product.brand?.name && (
-              <span className="rounded bg-blue-100 px-3 py-1 text-sm text-blue-800">
+              <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
                 {product.brand.name}
               </span>
             )}
-
-            <span
-              className="rounded bg-blue-100 px-3 py-1 text-sm text-blue-800"
-            >
-              {product.brand.name}
-            </span>
           </div>
 
-          <p className="leading-7 text-gray-600">
+          <p className="leading-7 text-slate-600">
             {product.description}
           </p>
 

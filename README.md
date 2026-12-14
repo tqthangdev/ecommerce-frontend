@@ -101,10 +101,12 @@ npm install
 Create `.env.local`:
 
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:8080/api
+NEXT_PUBLIC_API_URL=http://localhost:8080
 ```
 
-Update the API URL depending on your backend environment.
+**Important:** Set `NEXT_PUBLIC_API_URL` to the backend origin only (scheme, host, and optional port). Do not append `/api`; frontend API paths and the Next.js authentication proxy already append that prefix.
+
+Update the API origin depending on your backend environment.
 
 ### Run Development Server
 
@@ -149,7 +151,7 @@ Before deployment:
 
 * Configure environment variables
 * Ensure backend API is publicly accessible
-* Update `NEXT_PUBLIC_API_URL`
+* Set `NEXT_PUBLIC_API_URL` to the backend origin without the `/api` path prefix
 
 ## Related Backend
 

@@ -89,7 +89,7 @@ export default function VariantSelector({
       {sizes.length > 0 && (
         <div>
           <h3 className="mb-2 font-semibold">
-            Size:{" "}
+            Variant:{" "}
             <span className="font-normal">
               {selectedSize}
             </span>

@@ -52,7 +52,7 @@ export default function AdminDashboard() {
 
   return (
     <div>
-      <h1 className="mb-8 text-3xl font-bold">Dashboard</h1>
+      <h1 className="mb-8 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Dashboard</h1>
 
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
         <DashboardCard title="Products" value={stats?.totalProducts?.toString() ?? "—"} />
@@ -66,7 +66,7 @@ export default function AdminDashboard() {
         />
       </div>
 
-      <section className="mt-10 rounded-xl border bg-white p-6">
+      <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-bold">Recent Orders</h2>
           <Link href="/admin/orders" className="text-sm text-blue-600 hover:underline">
@@ -77,7 +77,7 @@ export default function AdminDashboard() {
         {recentOrders.length === 0 ? (
           <p className="text-gray-500">No orders yet.</p>
         ) : (
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-sm">
             <thead>
               <tr className="border-b text-left text-gray-500">
                 <th className="pr-4 pb-3">Order #</th>
@@ -89,7 +89,7 @@ export default function AdminDashboard() {
             </thead>
             <tbody>
               {recentOrders.map((order) => (
-                <tr key={order.id} className="border-b hover:bg-gray-50">
+                <tr key={order.id} className="border-b hover:bg-slate-50">
                   <td className="py-3 pr-4 font-mono font-semibold">{order.orderNumber}</td>
                   <td className="py-3 pr-4 text-gray-500">{formatDate(order.createdAt)}</td>
                   <td className="py-3 pr-4 font-semibold">
@@ -115,7 +115,7 @@ export default function AdminDashboard() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </section>
     </div>

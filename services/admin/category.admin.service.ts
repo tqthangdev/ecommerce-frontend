@@ -22,14 +22,14 @@ export interface CategoryPayload {
 export const getCategories = () =>
   request(
     api.get<ApiResponse<SpringPage<Category>>>("/api/admin/categories", {
-      params: { page: 0, size: 100, sort: "name,asc" },
+      params: { page: 0, size: 50, sort: "name,asc" },
     }),
     {
       content: [],
       totalElements: 0,
       totalPages: 0,
       number: 0,
-      size: 100,
+      size: 50,
       last: true,
     }
   ).then((page) => page.content);

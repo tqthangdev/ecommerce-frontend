@@ -50,15 +50,15 @@ export default function ProductTable({ products, onDeleted }: Props) {
 
   return (
     <>
-      <div className="overflow-hidden rounded-xl border bg-white">
-        <table className="w-full">
-          <thead className="bg-gray-100">
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <table className="w-full min-w-[640px]">
+          <thead className="bg-slate-50">
             <tr>
-              <th className="p-4 text-left">Name</th>
+              <th className="p-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Name</th>
               <th className="p-4 text-left">Price</th>
               <th className="p-4 text-left">Stock</th>
               <th className="p-4 text-left">Status</th>
-              <th className="p-4">Action</th>
+              <th className="p-4 text-sm">Action</th>
             </tr>
           </thead>
 
@@ -73,7 +73,7 @@ export default function ProductTable({ products, onDeleted }: Props) {
               const maxPrice = product.maxPrice ?? activeVariants[0]?.price;
 
               return (
-                <tr key={product.id} className="border-t">
+                <tr key={product.id} className="border-t border-slate-100 transition-colors hover:bg-slate-50">
                   <td className="p-4">{product.name}</td>
 
                   <td className="p-4">
@@ -97,14 +97,14 @@ export default function ProductTable({ products, onDeleted }: Props) {
                   <td className="space-x-3 p-4 text-center">
                     <Link
                       href={`/admin/products/${product.id}/edit`}
-                      className="text-blue-600 hover:underline"
+                      className="font-medium text-blue-700 hover:text-blue-900 hover:underline"
                     >
                       Edit
                     </Link>
 
                     <button
                       onClick={() => handleDelete(product.id, product.name)}
-                      className="text-red-600 hover:underline"
+                      className="font-medium text-red-600 hover:text-red-700 hover:underline"
                     >
                       Delete
                     </button>

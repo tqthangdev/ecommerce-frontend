@@ -11,29 +11,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const user = useAuthStore((state) => state.user);
   const router = useRouter();
   const canAdmin = canAccessAdmin(user?.roles);
-
   const initialized = useAuthStore((state) => state.initialized);
 
   useEffect(() => {
     if (!initialized) return;
-
-    if (user === null) {
-      router.replace("/login");
-    } else if (!canAdmin) {
-      router.replace("/");
-    }
+    if (user === null) router.replace("/login");
+    else if (!canAdmin) router.replace("/");
   }, [initialized, user, canAdmin, router]);
 
-  if (!user || !canAdmin) {
-    return null;
-  }
+  if (!initialized || !user || !canAdmin) return null;
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-slate-50 md:flex">
       <Sidebar />
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         <Topbar />
-        <main className="p-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   );

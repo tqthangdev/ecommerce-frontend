@@ -64,8 +64,8 @@ function FilterContent() {
   }
 
   return (
-    <aside className="h-fit self-start rounded-lg border p-5">
-      <h2 className="mb-5 text-xl font-bold">Filter</h2>
+    <aside className="h-fit self-start rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 className="mb-5 text-lg font-bold tracking-tight text-slate-900">Filter</h2>
 
       <div className="mb-6">
         <h3 className="mb-3 font-semibold">Category</h3>
@@ -98,7 +98,7 @@ function FilterContent() {
         />
         <button
           onClick={applyPrice}
-          className="mt-3 w-full rounded bg-black py-2 text-white"
+          className="mt-3 w-full rounded-xl bg-blue-700 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800"
         >
           Apply
         </button>

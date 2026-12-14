@@ -104,6 +104,8 @@ function Carousel({ products }: { products: Product[] }) {
   return (
     <div className="relative px-2">
       <button
+        type="button"
+        aria-label="Previous products"
         onClick={prev}
         className="absolute top-1/2 left-0 z-10 -translate-x-4 -translate-y-1/2 rounded-full bg-white p-2 shadow transition hover:scale-105"
       >
@@ -131,6 +133,8 @@ function Carousel({ products }: { products: Product[] }) {
       </div>
 
       <button
+        type="button"
+        aria-label="Next products"
         onClick={next}
         className="absolute top-1/2 right-0 z-10 translate-x-4 -translate-y-1/2 rounded-full bg-white p-2 shadow transition hover:scale-105"
       >
