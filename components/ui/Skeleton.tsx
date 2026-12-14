@@ -3,5 +3,10 @@ type Props = {
 };
 
 export default function Skeleton({ className = "" }: Props) {
-  return <div className={`animate-pulse rounded-lg bg-gray-200 ${className} `} />;
+  return (
+    <div
+      aria-hidden="true"
+      className={`animate-pulse rounded-card border border-border bg-surface-muted ${className}`}
+    />
+  );
 }

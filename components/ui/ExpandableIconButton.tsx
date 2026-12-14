@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, ReactNode, ComponentPropsWithoutRef } from "react";
+import { ComponentPropsWithoutRef, forwardRef, ReactNode } from "react";
 import Link from "next/link";
 
 type CommonProps = {
@@ -15,14 +15,18 @@ type CommonProps = {
   title?: string;
 };
 
-type ButtonVariantProps = CommonProps &
-  Omit<ComponentPropsWithoutRef<"button">, keyof CommonProps> & {
+type ButtonVariantProps =
+  & CommonProps
+  & Omit<ComponentPropsWithoutRef<"button">, keyof CommonProps>
+  & {
     as?: "button";
     href?: never;
   };
 
-type LinkVariantProps = CommonProps &
-  Omit<ComponentPropsWithoutRef<typeof Link>, keyof CommonProps> & {
+type LinkVariantProps =
+  & CommonProps
+  & Omit<ComponentPropsWithoutRef<typeof Link>, keyof CommonProps>
+  & {
     as: "link";
     href: string;
   };
@@ -33,6 +37,7 @@ const ExpandableIconButton = forwardRef<
   HTMLButtonElement | HTMLAnchorElement,
   Props
 >(function ExpandableIconButton(props, ref) {
+  const { as, href, ...variantProps } = props;
   const {
     icon,
     label,
@@ -44,18 +49,17 @@ const ExpandableIconButton = forwardRef<
     className = "",
     title,
     ...rest
-  } = props;
+  } = variantProps;
 
   const baseClass = [
-    "group relative inline-flex h-10 items-center overflow-hidden rounded-full bg-black text-white",
-    "px-3",
+    "group relative inline-flex h-10 items-center overflow-hidden rounded-pill bg-primary px-3 text-primary-foreground",
     collapsedWidthClass,
     expandedWidthClass,
     transitionClass,
     durationClass,
     disabled
       ? "pointer-events-none cursor-not-allowed opacity-50"
-      : "hover:bg-neutral-800",
+      : "hover:bg-primary-hover",
     className,
   ]
     .filter(Boolean)
@@ -69,8 +73,7 @@ const ExpandableIconButton = forwardRef<
       </span>
 
       {/* label */}
-      <span
-        className="
+      <span className="
           whitespace-nowrap
           opacity-0
           -translate-x-0
@@ -79,26 +82,34 @@ const ExpandableIconButton = forwardRef<
           ease-out
           group-hover:translate-x-2
           group-hover:opacity-100
-        "
-      >
+        ">
         {label}
       </span>
     </>
   );
 
-  if (props.as === "link") {
+  if (as === "link") {
+    const { onClick, ...linkProps } = rest as Omit<
+      ComponentPropsWithoutRef<typeof Link>,
+      keyof CommonProps
+    >;
+
     return (
       <Link
+        {...linkProps}
         ref={ref as React.Ref<HTMLAnchorElement>}
-        href={props.href}
+        href={href}
         title={title ?? label}
-        aria-disabled={disabled}
+        aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : linkProps.tabIndex}
         className={baseClass}
-        onClick={
-          disabled
-            ? (e) => e.preventDefault()
-            : props.onClick
-        }
+        onClick={(event) => {
+          if (disabled) {
+            event.preventDefault();
+            return;
+          }
+          onClick?.(event);
+        }}
       >
         {content}
       </Link>

@@ -50,7 +50,7 @@ export default function Pagination({
   }
 
   const navigationClass =
-    "rounded border border-black px-2.5 py-2 text-sm transition hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-40 sm:px-3";
+    "rounded-control border border-border px-2.5 py-2 text-sm text-foreground transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40 sm:px-3";
 
   return (
     <nav
@@ -84,7 +84,7 @@ export default function Pagination({
             <span
               key={`ellipsis-${index}`}
               aria-hidden="true"
-              className="px-1 py-2 text-sm text-slate-500"
+              className="px-1 py-2 text-sm text-muted-foreground"
             >
               …
             </span>
@@ -97,10 +97,10 @@ export default function Pagination({
               disabled={disabled}
               aria-current={currentPage === item ? "page" : undefined}
               aria-label={`Page ${item}`}
-              className={`min-w-9 rounded border border-black px-3 py-2 text-sm transition disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 ${
+              className={`min-w-9 rounded-control border px-3 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 ${
                 currentPage === item
-                  ? "bg-black text-white"
-                  : "text-black hover:bg-black hover:text-white"
+                  ? "border-primary bg-primary text-primary-foreground hover:bg-primary-hover"
+                  : "border-border bg-surface text-foreground hover:bg-surface-muted"
               }`}
             >
               {item}
