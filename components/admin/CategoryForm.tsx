@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import {
   createCategory,
@@ -8,6 +9,8 @@ import {
 } from "@/services/admin/category.admin.service";
 import { Category } from "@/types/product";
 import BackButton from "@/components/ui/BackButton";
+import { getErrorMessage } from "@/lib/api";
+import { invalidateCategoryQueries } from "@/lib/queries";
 
 type Props = {
   initial?: Category;
@@ -16,6 +19,7 @@ type Props = {
 
 export default function CategoryForm({ initial, categoryId }: Props) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const isEdit = !!initial;
 
   const [name, setName] = useState(initial?.name ?? "");
@@ -23,9 +27,11 @@ export default function CategoryForm({ initial, categoryId }: Props) {
   const [description, setDescription] = useState(initial?.description ?? "");
   const [active, setActive] = useState(initial?.active ?? true);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   async function submit() {
     setSaving(true);
+    setError("");
     try {
       const payload = { name, imageUrl, description, active };
       if (isEdit && categoryId) {
@@ -33,7 +39,10 @@ export default function CategoryForm({ initial, categoryId }: Props) {
       } else {
         await createCategory(payload);
       }
+      await invalidateCategoryQueries(queryClient);
       router.push("/admin/categories");
+    } catch (err) {
+      setError(getErrorMessage(err));
     } finally {
       setSaving(false);
     }
@@ -48,6 +57,14 @@ export default function CategoryForm({ initial, categoryId }: Props) {
         <BackButton label="Back to list" path="/admin/categories" />
       </div>
       <section className="space-y-5 rounded-xl border bg-white p-6">
+        {error && (
+          <p
+            role="alert"
+            className="rounded-lg bg-red-50 p-3 text-sm text-red-600"
+          >
+            {error}
+          </p>
+        )}
         <div>
           <label className="mb-1 block text-sm font-medium">Name</label>
           <input
@@ -79,12 +96,17 @@ export default function CategoryForm({ initial, categoryId }: Props) {
         </div>
 
         <label className="flex items-center gap-2">
-          <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={active}
+            onChange={(e) => setActive(e.target.checked)}
+          />
           Active
         </label>
 
         <div className="flex gap-3">
           <button
+            type="button"
             onClick={submit}
             disabled={saving || name.trim().length < 2}
             className="rounded-lg bg-black p-3 text-white disabled:opacity-50"
@@ -92,6 +114,7 @@ export default function CategoryForm({ initial, categoryId }: Props) {
             {saving ? "Saving..." : isEdit ? "Save Changes" : "Create"}
           </button>
           <button
+            type="button"
             onClick={() => router.push("/admin/categories")}
             className="rounded-lg border p-3"
           >

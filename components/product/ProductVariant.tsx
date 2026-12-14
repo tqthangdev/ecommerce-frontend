@@ -34,8 +34,8 @@ export default function ProductVariant({
   const [selectedColor, setSelectedColor] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedVariantId, setSelectedVariantId] = useState<number>();
-  const selectedVariantIdRef = useRef<number>();
-  const [quantity, setQuantity] = useState(1);
+  const selectedVariantIdRef = useRef<number | undefined>(undefined);
+  const [quantityInput, setQuantityInput] = useState(1);
   const [adding, setAdding] = useState(false);
 
   useEffect(() => {
@@ -60,11 +60,10 @@ export default function ProductVariant({
   );
   const stock = selectedVariant?.stockQuantity ?? 0;
 
-  useEffect(() => {
-    setQuantity((current) =>
-      Math.min(Math.max(current, 1), Math.max(stock, 1))
-    );
-  }, [selectedVariant?.id, stock]);
+  const quantity = Math.min(
+    Math.max(quantityInput, 1),
+    Math.max(stock, 1),
+  );
 
   function handleColorChange(color: string) {
     const matchingVariants = variants.filter((variant) => {
@@ -101,13 +100,13 @@ export default function ProductVariant({
   function handleQuantityInput(e: React.ChangeEvent<HTMLInputElement>) {
     const raw = e.target.value;
     if (raw === "") {
-      setQuantity(1);
+      setQuantityInput(1);
       return;
     }
 
     const parsed = Number.parseInt(raw, 10);
     if (!Number.isNaN(parsed)) {
-      setQuantity(Math.min(Math.max(parsed, 1), Math.max(stock, 1)));
+      setQuantityInput(Math.min(Math.max(parsed, 1), Math.max(stock, 1)));
     }
   }
 
@@ -182,7 +181,7 @@ export default function ProductVariant({
           </label>
           <div className="inline-flex h-11 items-center rounded-xl border border-slate-200 bg-slate-50 p-1">
             <button
-              onClick={() => setQuantity((current) => Math.max(1, current - 1))}
+              onClick={() => setQuantityInput(Math.max(1, quantity - 1))}
               disabled={quantity <= 1}
               type="button"
               aria-label="Decrease quantity"
@@ -201,8 +200,7 @@ export default function ProductVariant({
               className="w-10 border-0 bg-transparent text-center text-sm font-semibold text-slate-900 outline-none focus:ring-0"
             />
             <button
-              onClick={() =>
-                setQuantity((current) => Math.min(stock, current + 1))}
+              onClick={() => setQuantityInput(Math.min(stock, quantity + 1))}
               disabled={stock <= 0 || quantity >= stock}
               type="button"
               aria-label="Increase quantity"

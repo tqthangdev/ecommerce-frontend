@@ -1,5 +1,5 @@
 import { api, ApiResponse } from "@/lib/api";
-import { request } from "@/lib/request";
+import { request, requestRequired } from "@/lib/request";
 import { Category } from "@/types/product";
 
 interface SpringPage<T> {
@@ -19,43 +19,38 @@ export interface CategoryPayload {
   slug?: string;
 }
 
-export const getCategories = () =>
-  request(
+export const getCategories = async (): Promise<Category[]> => {
+  const page = await requestRequired(
     api.get<ApiResponse<SpringPage<Category>>>("/api/admin/categories", {
       params: { page: 0, size: 50, sort: "name,asc" },
     }),
-    {
-      content: [],
-      totalElements: 0,
-      totalPages: 0,
-      number: 0,
-      size: 50,
-      last: true,
-    }
-  ).then((page) => page.content);
+  );
+
+  return page.content;
+};
 
 export const getCategoryById = (id: number) =>
   request(
     api.get<ApiResponse<Category>>(`/api/admin/categories/${id}`),
-    {} as Category
+    {} as Category,
   );
 
 export const createCategory = (payload: CategoryPayload) =>
-  request(
+  requestRequired(
     api.post<ApiResponse<Category>>("/api/admin/categories", payload),
-    {} as Category
   );
 
 export const updateCategory = (id: number, payload: CategoryPayload) =>
-  request(
+  requestRequired(
     api.put<ApiResponse<Category>>(`/api/admin/categories/${id}`, payload),
-    {} as Category
   );
 
 export const deleteCategory = async (id: number): Promise<void> => {
-  try {
-    await api.delete(`/api/admin/categories/${id}`);
-  } catch {
-    // Ignore when server is unavailable
+  const response = await api.delete<ApiResponse<null>>(
+    `/api/admin/categories/${id}`,
+  );
+
+  if (response.data?.success === false) {
+    throw new Error(response.data.message || "Unable to delete category.");
   }
 };

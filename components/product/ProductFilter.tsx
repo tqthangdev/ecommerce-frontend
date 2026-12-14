@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useEffect } from "react";
-import { getCategories } from "@/services/category.service";
-import { Category } from "@/types/category";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { publicCategoriesQuery } from "@/lib/queries";
 import PriceRangeBar from "./PriceRangeBar";
 
 const PRICE_RANGE = { min: 0, max: 50_000_000, step: 1_000_000 };
@@ -11,7 +11,10 @@ const PRICE_RANGE = { min: 0, max: 50_000_000, step: 1_000_000 };
 function FilterContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [categories, setCategories] = useState<Category[]>([]);
+  const categoriesQuery = useQuery(publicCategoriesQuery());
+  const categories = (categoriesQuery.data ?? []).filter((category) =>
+    category.active
+  );
 
   const currentCategoryId = searchParams.get("categoryId") ?? "";
   const priceMin = Number(searchParams.get("minPrice") ?? PRICE_RANGE.min);
@@ -27,12 +30,6 @@ function FilterContent() {
     setDraftMin(priceMin);
     setDraftMax(priceMax);
   }
-
-  useEffect(() => {
-    getCategories()
-      .then((cats) => setCategories(cats.filter((c) => c.active)))
-      .catch(() => setCategories([]));
-  }, []);
 
   function updateParam(key: string, value: string) {
     const params = new URLSearchParams(searchParams.toString());
@@ -65,13 +62,18 @@ function FilterContent() {
 
   return (
     <aside className="h-fit self-start rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h2 className="mb-5 text-lg font-bold tracking-tight text-slate-900">Filter</h2>
+      <h2 className="mb-5 text-lg font-bold tracking-tight text-slate-900">
+        Filter
+      </h2>
 
       <div className="mb-6">
         <h3 className="mb-3 font-semibold">Category</h3>
         <div className="space-y-2">
           {categories.map((cat) => (
-            <label key={cat.id} className="flex cursor-pointer items-center gap-2">
+            <label
+              key={cat.id}
+              className="flex cursor-pointer items-center gap-2"
+            >
               <input
                 type="radio"
                 name="category"
@@ -97,6 +99,7 @@ function FilterContent() {
           }}
         />
         <button
+          type="button"
           onClick={applyPrice}
           className="mt-3 w-full rounded-xl bg-blue-700 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800"
         >
@@ -106,6 +109,7 @@ function FilterContent() {
 
       {hasActiveFilter() && (
         <button
+          type="button"
           className="mt-4 text-sm text-red-500 hover:text-red-700"
           onClick={() => {
             const params = new URLSearchParams();

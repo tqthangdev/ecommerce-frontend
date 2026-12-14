@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, RefreshCw } from "lucide-react";
 import ProductDetail from "@/components/product/ProductDetail";
-import { getProductBySlug } from "@/services/product.service";
+import { productDetailQuery } from "@/lib/queries";
 import { msg } from "@/lib/messages";
 import { Product } from "@/types/product";
 import { getErrorMessage } from "@/lib/api";
@@ -23,37 +23,11 @@ export default function ProductDetailPage() {
   const params = useParams();
   const slug = params.slug as string;
 
-  const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [notFound, setNotFound] = useState(false);
-  const [retryKey, setRetryKey] = useState(0);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    setLoading(true);
-    setError("");
-    setNotFound(false);
-    setProduct(null);
-
-    getProductBySlug(slug)
-      .then((data) => {
-        if (!cancelled) setProduct(data);
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        if (isNotFoundError(err)) setNotFound(true);
-        else setError(getErrorMessage(err));
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [slug, retryKey]);
+  const query = useQuery(productDetailQuery(slug));
+  const product = query.data as Product | undefined;
+  const loading = query.isPending;
+  const notFound = isNotFoundError(query.error);
+  const error = query.error && !notFound ? getErrorMessage(query.error) : "";
 
   if (loading) {
     return (
@@ -95,7 +69,7 @@ export default function ProductDetailPage() {
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button
             type="button"
-            onClick={() => setRetryKey((current) => current + 1)}
+            onClick={() => void query.refetch()}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
           >
             <RefreshCw size={16} aria-hidden="true" />

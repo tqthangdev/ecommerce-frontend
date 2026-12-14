@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import {
   createPromotion,
-  updatePromotion,
   Promotion,
   PromotionDiscountType,
+  updatePromotion,
 } from "@/services/admin/promotion.admin.service";
-import { getProducts, VariantPayload } from "@/services/admin/product.admin.service";
-import { Product } from "@/types/product";
+import { adminAllProductsQuery } from "@/lib/queries";
 import { msg } from "@/lib/messages";
 import Loading from "@/components/ui/Loading";
 import BackButton from "@/components/ui/BackButton";
@@ -23,7 +23,9 @@ function formatDateTimeLocal(dt: string): string {
   if (!dt) return "";
   const d = new Date(dt);
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${
+    pad(d.getHours())
+  }:${pad(d.getMinutes())}`;
 }
 
 export default function PromotionForm({ initial, promotionId }: Props) {
@@ -33,33 +35,31 @@ export default function PromotionForm({ initial, promotionId }: Props) {
   const [name, setName] = useState(initial?.name ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [discountType, setDiscountType] = useState<PromotionDiscountType>(
-    initial?.discountType ?? "PERCENTAGE"
+    initial?.discountType ?? "PERCENTAGE",
   );
   const [discountValue, setDiscountValue] = useState(
-    initial ? String(initial.discountValue) : ""
+    initial ? String(initial.discountValue) : "",
   );
   const [maxDiscountAmount, setMaxDiscountAmount] = useState(
-    initial?.maxDiscountAmount != null ? String(initial.maxDiscountAmount) : ""
+    initial?.maxDiscountAmount != null ? String(initial.maxDiscountAmount) : "",
   );
-  const [startDate, setStartDate] = useState(initial ? formatDateTimeLocal(initial.startDate) : "");
-  const [endDate, setEndDate] = useState(initial ? formatDateTimeLocal(initial.endDate) : "");
+  const [startDate, setStartDate] = useState(
+    initial ? formatDateTimeLocal(initial.startDate) : "",
+  );
+  const [endDate, setEndDate] = useState(
+    initial ? formatDateTimeLocal(initial.endDate) : "",
+  );
   const [active, setActive] = useState(initial?.active ?? true);
 
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loadingProducts, setLoadingProducts] = useState(true);
+  const productsQuery = useQuery(adminAllProductsQuery());
+  const products = productsQuery.data ?? [];
+  const loadingProducts = productsQuery.isPending;
   const [selectedVariantIds, setSelectedVariantIds] = useState<number[]>(
-    initial?.variantIds ?? []
+    initial?.variantIds ?? [],
   );
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    getProducts(0, 100)
-      .then((page) => setProducts(page.content))
-      .catch(() => setError(msg.loadProductsForPromotionFailed))
-      .finally(() => setLoadingProducts(false));
-  }, []);
 
   function toggleVariant(variantId: number) {
     setSelectedVariantIds((prev) =>
@@ -69,8 +69,7 @@ export default function PromotionForm({ initial, promotionId }: Props) {
     );
   }
 
-  const isValid =
-    name.trim().length >= 2 &&
+  const isValid = name.trim().length >= 2 &&
     discountValue !== "" &&
     Number(discountValue) > 0 &&
     startDate !== "" &&
@@ -87,7 +86,9 @@ export default function PromotionForm({ initial, promotionId }: Props) {
         description,
         discountType,
         discountValue: Number(discountValue),
-        maxDiscountAmount: maxDiscountAmount !== "" ? Number(maxDiscountAmount) : undefined,
+        maxDiscountAmount: maxDiscountAmount !== ""
+          ? Number(maxDiscountAmount)
+          : undefined,
         startDate: new Date(startDate).toISOString(),
         endDate: new Date(endDate).toISOString(),
         active,
@@ -100,8 +101,8 @@ export default function PromotionForm({ initial, promotionId }: Props) {
         await createPromotion(payload);
       }
       router.push("/admin/promotions");
-    } catch (err: any) {
-      setError(err?.response?.data?.message || msg.savePromotionFailed);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : msg.savePromotionFailed);
     } finally {
       setSaving(false);
     }
@@ -111,7 +112,7 @@ export default function PromotionForm({ initial, promotionId }: Props) {
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-10">
-      <div className="flex items-center justify-between">
+      <div className="mb-8 flex items-center justify-between">
         <h1 className="text-3xl font-bold">
           {isEdit ? "Edit Promotion" : "Create Promotion"}
         </h1>
@@ -119,7 +120,21 @@ export default function PromotionForm({ initial, promotionId }: Props) {
       </div>
 
       <section className="space-y-5 rounded-xl border bg-white p-6">
-        {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</p>}
+        {(error || productsQuery.error) && (
+          <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
+            {error || productsQuery.error?.message ||
+              msg.loadProductsForPromotionFailed}
+          </p>
+        )}
+        {productsQuery.error && (
+          <button
+            type="button"
+            onClick={() => void productsQuery.refetch()}
+            className="text-sm font-semibold underline"
+          >
+            Retry loading products
+          </button>
+        )}
 
         <div>
           <label className="mb-1 block text-sm font-medium">Name</label>
@@ -143,11 +158,14 @@ export default function PromotionForm({ initial, promotionId }: Props) {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-1 block text-sm font-medium">Discount Type</label>
+            <label className="mb-1 block text-sm font-medium">
+              Discount Type
+            </label>
             <select
               className="w-full rounded-lg border p-2"
               value={discountType}
-              onChange={(e) => setDiscountType(e.target.value as PromotionDiscountType)}
+              onChange={(e) =>
+                setDiscountType(e.target.value as PromotionDiscountType)}
             >
               <option value="PERCENTAGE">Percentage (%)</option>
               <option value="FIXED_AMOUNT">Fixed Amount (đ)</option>
@@ -161,7 +179,9 @@ export default function PromotionForm({ initial, promotionId }: Props) {
               type="number"
               min={0}
               className="w-full rounded-lg border p-2"
-              placeholder={discountType === "PERCENTAGE" ? "e.g. 10" : "e.g. 100000"}
+              placeholder={discountType === "PERCENTAGE"
+                ? "e.g. 10"
+                : "e.g. 100000"}
               value={discountValue}
               onChange={(e) => setDiscountValue(e.target.value)}
             />
@@ -204,7 +224,9 @@ export default function PromotionForm({ initial, promotionId }: Props) {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Apply to Variants</label>
+          <label className="mb-1 block text-sm font-medium">
+            Apply to Variants
+          </label>
           <p className="mb-2 text-xs text-gray-400">
             Select the variants this promotion applies to.
           </p>
@@ -213,7 +235,9 @@ export default function PromotionForm({ initial, promotionId }: Props) {
               const activeVariants = (p.variants ?? []).filter((v) => v.active);
               return (
                 <div key={p.id} className="border-b py-1 last:border-b-0">
-                  <p className="text-sm font-semibold text-gray-700">{p.name}</p>
+                  <p className="text-sm font-semibold text-gray-700">
+                    {p.name}
+                  </p>
                   <div className="flex flex-wrap gap-2 pt-1">
                     {activeVariants.map((v) => {
                       const checked = selectedVariantIds.includes(v.id);
@@ -221,7 +245,9 @@ export default function PromotionForm({ initial, promotionId }: Props) {
                         <label
                           key={v.id}
                           className={`flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${
-                            checked ? "border-black bg-black text-white" : "hover:bg-gray-50"
+                            checked
+                              ? "border-black bg-black text-white"
+                              : "hover:bg-gray-50"
                           }`}
                         >
                           <input
@@ -230,7 +256,8 @@ export default function PromotionForm({ initial, promotionId }: Props) {
                             checked={checked}
                             onChange={() => toggleVariant(v.id)}
                           />
-                          {[v.color, v.size].filter(Boolean).join(" / ") || v.sku} ·{" "}
+                          {[v.color, v.size].filter(Boolean).join(" / ") ||
+                            v.sku} ·{" "}
                           {Math.round(v.price).toLocaleString("vi-VN")}đ
                         </label>
                       );
@@ -243,19 +270,29 @@ export default function PromotionForm({ initial, promotionId }: Props) {
         </div>
 
         <label className="flex items-center gap-2">
-          <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={active}
+            onChange={(e) => setActive(e.target.checked)}
+          />
           Active
         </label>
 
         <div className="flex gap-3">
           <button
+            type="button"
             onClick={submit}
-            disabled={!isValid || saving}
+            disabled={!isValid || saving || !!productsQuery.error}
             className="rounded-lg bg-black px-5 py-2.5 text-sm font-medium text-white disabled:opacity-40"
           >
-            {saving ? "Saving..." : isEdit ? "Save Changes" : "Create Promotion"}
+            {saving
+              ? "Saving..."
+              : isEdit
+              ? "Save Changes"
+              : "Create Promotion"}
           </button>
           <button
+            type="button"
             onClick={() => router.push("/admin/promotions")}
             className="rounded-lg border px-5 py-2.5 text-sm font-medium"
           >

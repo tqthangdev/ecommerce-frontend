@@ -1,34 +1,36 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import {
-  createProduct,
-  updateProduct,
-  getProductById,
-  addVariant,
-  updateVariant,
-  removeVariant,
-  uploadImage,
   addImageByUrl,
+  addVariant,
+  createProduct,
+  getProductById,
   removeImage,
+  removeVariant,
   setPrimaryImage,
-  VariantPayload,
+  updateProduct,
+  updateVariant,
+  uploadImage,
 } from "@/services/admin/product.admin.service";
-import { getCategories } from "@/services/admin/category.admin.service";
 import { getBrands } from "@/services/admin/brand.admin.service";
 import {
-  Product,
-  ProductVariant,
-  ProductImage,
-  Category,
   Brand,
+  Category,
+  Product,
+  ProductImage,
+  ProductVariant,
 } from "@/types/product";
 import Loading from "@/components/ui/Loading";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import BackButton from "@/components/ui/BackButton";
 import { msg } from "@/lib/messages";
 import { getErrorMessage } from "@/lib/api";
+import { adminCategoriesQuery, invalidateProductQueries } from "@/lib/queries";
+
+const EMPTY_CATEGORIES: Category[] = [];
 
 const PRICE_UNIT_MULTIPLIER: Record<string, number> = {
   million: 1_000_000,
@@ -52,18 +54,27 @@ type Props = {
 
 export default function ProductForm({ productId }: Props) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const isEdit = !!productId;
+  const categoriesQuery = useQuery(adminCategoriesQuery());
+  const categories = categoriesQuery.data ?? EMPTY_CATEGORIES;
 
-  const [categories, setCategories] = useState<Category[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [loading, setLoading] = useState(isEdit);
-  const [loadingOptions, setLoadingOptions] = useState(true);
+  const [loadingBrands, setLoadingBrands] = useState(true);
 
   const [product, setProduct] = useState<Product | null>(null);
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState("");
+  const selectedCategoryId = categoryId ||
+    (categories[0]?.id ? String(categories[0].id) : "");
+  const categoryError = categoriesQuery.error
+    ? `Could not load product options. Categories: ${
+      getErrorMessage(categoriesQuery.error)
+    }`
+    : "";
   const [brandId, setBrandId] = useState("");
   const [active, setActive] = useState(true);
   const [featured, setFeatured] = useState(false);
@@ -86,37 +97,19 @@ export default function ProductForm({ productId }: Props) {
   }
 
   useEffect(() => {
-    async function loadOptions() {
-      try {
-        const [categoriesResult, brandsResult] = await Promise.allSettled([
-          getCategories(),
-          getBrands(),
-        ]);
-        if (categoriesResult.status === "fulfilled") {
-          const cats = categoriesResult.value;
-          setCategories(cats);
-          if (cats.length > 0) setCategoryId((prev) => prev || String(cats[0].id));
+    getBrands()
+      .then((result) => {
+        setBrands(result);
+        if (result.length > 0) {
+          setBrandId((prev) => prev || String(result[0].id));
         }
-        if (brandsResult.status === "fulfilled") {
-          const brs = brandsResult.value;
-          setBrands(brs);
-          if (brs.length > 0) setBrandId((prev) => prev || String(brs[0].id));
-        }
-
-        const failures = [
-          categoriesResult.status === "rejected"
-            ? `Categories: ${getErrorMessage(categoriesResult.reason)}`
-            : undefined,
-          brandsResult.status === "rejected"
-            ? `Brands: ${getErrorMessage(brandsResult.reason)}`
-            : undefined,
-        ].filter((message): message is string => !!message);
-        if (failures.length) setError(`Could not load product options. ${failures.join(" · ")}`);
-      } finally {
-        setLoadingOptions(false);
-      }
-    }
-    loadOptions();
+      })
+      .catch((err) => {
+        setError(
+          `Could not load product options. Brands: ${getErrorMessage(err)}`,
+        );
+      })
+      .finally(() => setLoadingBrands(false));
   }, []);
 
   useEffect(() => {
@@ -144,9 +137,8 @@ export default function ProductForm({ productId }: Props) {
   // to pending variants).
   const hasPendingVariants = pendingVariants.length > 0;
 
-  const isValid =
-    name.trim().length >= 2 &&
-    categoryId !== "" &&
+  const isValid = name.trim().length >= 2 &&
+    selectedCategoryId !== "" &&
     brandId !== "" &&
     (isEdit || hasPendingVariants);
 
@@ -162,7 +154,7 @@ export default function ProductForm({ productId }: Props) {
       const basePayload = {
         name,
         description,
-        categoryId: Number(categoryId),
+        categoryId: Number(selectedCategoryId),
         brandId: Number(brandId),
         active,
         featured,
@@ -191,9 +183,14 @@ export default function ProductForm({ productId }: Props) {
         }
       }
 
+      await invalidateProductQueries(queryClient);
       router.push("/admin/products");
     } catch (err) {
-      setError(`${isEdit ? "Could not update product" : "Could not create product"}: ${getErrorMessage(err)}`);
+      setError(
+        `${isEdit ? "Could not update product" : "Could not create product"}: ${
+          getErrorMessage(err)
+        }`,
+      );
     } finally {
       setSaving(false);
     }
@@ -203,9 +200,10 @@ export default function ProductForm({ productId }: Props) {
     if (!productId) return;
     const p = await getProductById(productId);
     setProduct(p);
+    await invalidateProductQueries(queryClient);
   }
 
-  if (loading || loadingOptions) return <Loading />;
+  if (loading || loadingBrands || categoriesQuery.isPending) return <Loading />;
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-10">
@@ -215,7 +213,9 @@ export default function ProductForm({ productId }: Props) {
             {isEdit ? "Edit Product" : "Create Product"}
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            {isEdit ? `Editing product #${productId}` : "Add a new product to the catalog."}
+            {isEdit
+              ? `Editing product #${productId}`
+              : "Add a new product to the catalog."}
           </p>
         </div>
         <BackButton label="Back to list" path="/admin/products" />
@@ -226,7 +226,9 @@ export default function ProductForm({ productId }: Props) {
         <h2 className="text-xl font-semibold">Basic Information</h2>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Name</label>
+          <label className="mb-1 block text-sm font-medium text-gray-700">
+            Name
+          </label>
           <input
             className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-black focus:outline-none"
             placeholder="e.g. Classic Cotton Tee"
@@ -236,7 +238,9 @@ export default function ProductForm({ productId }: Props) {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Description</label>
+          <label className="mb-1 block text-sm font-medium text-gray-700">
+            Description
+          </label>
           <textarea
             className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-black focus:outline-none"
             rows={4}
@@ -248,13 +252,17 @@ export default function ProductForm({ productId }: Props) {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Category</label>
+            <label className="mb-1 block text-sm font-medium text-gray-700">
+              Category
+            </label>
             <select
               className="w-full rounded-lg border bg-white p-2 focus:ring-2 focus:ring-black focus:outline-none"
-              value={categoryId}
+              value={selectedCategoryId}
               onChange={(e) => setCategoryId(e.target.value)}
             >
-              {categories.length === 0 && <option value="">No categories yet</option>}
+              {categories.length === 0 && (
+                <option value="">No categories yet</option>
+              )}
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -263,7 +271,9 @@ export default function ProductForm({ productId }: Props) {
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Brand</label>
+            <label className="mb-1 block text-sm font-medium text-gray-700">
+              Brand
+            </label>
             <select
               className="w-full rounded-lg border bg-white p-2 focus:ring-2 focus:ring-black focus:outline-none"
               value={brandId}
@@ -281,7 +291,11 @@ export default function ProductForm({ productId }: Props) {
 
         <div className="flex gap-6 border-t pt-4">
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={active}
+              onChange={(e) => setActive(e.target.checked)}
+            />
             Active
           </label>
           <label className="flex items-center gap-2 text-sm">
@@ -301,7 +315,8 @@ export default function ProductForm({ productId }: Props) {
           <div>
             <h2 className="text-xl font-semibold">Variants</h2>
             <p className="text-xs text-gray-400">
-              At least one variant is required. Add variants one by one, then create the product.
+              At least one variant is required. Add variants one by one, then
+              create the product.
             </p>
           </div>
         </div>
@@ -315,62 +330,69 @@ export default function ProductForm({ productId }: Props) {
       </section>
 
       {/* Image (create) / Images (edit) */}
-      {isEdit && product ? (
-        <EditImagesSection product={product} onChanged={refreshProduct} />
-      ) : (
-        <section className="space-y-4 rounded-xl border bg-white p-6">
-          <h2 className="text-xl font-semibold">Product Image</h2>
+      {isEdit && product
+        ? <EditImagesSection product={product} onChanged={refreshProduct} />
+        : (
+          <section className="space-y-4 rounded-xl border bg-white p-6">
+            <h2 className="text-xl font-semibold">Product Image</h2>
 
-          <div className="mb-2 flex items-center gap-4 text-sm">
-            <label className="flex items-center gap-1.5">
-              <input
-                type="radio"
-                name="create-image-mode"
-                value="url"
-                checked={imageMode === "url"}
-                onChange={() => setImageMode("url")}
-              />
-              URL
-            </label>
-            <label className="flex items-center gap-1.5">
-              <input
-                type="radio"
-                name="create-image-mode"
-                value="upload"
-                checked={imageMode === "upload"}
-                onChange={() => setImageMode("upload")}
-              />
-              Upload
-            </label>
-          </div>
+            <div className="mb-2 flex items-center gap-4 text-sm">
+              <label className="flex items-center gap-1.5">
+                <input
+                  type="radio"
+                  name="create-image-mode"
+                  value="url"
+                  checked={imageMode === "url"}
+                  onChange={() => setImageMode("url")}
+                />
+                URL
+              </label>
+              <label className="flex items-center gap-1.5">
+                <input
+                  type="radio"
+                  name="create-image-mode"
+                  value="upload"
+                  checked={imageMode === "upload"}
+                  onChange={() => setImageMode("upload")}
+                />
+                Upload
+              </label>
+            </div>
 
-          {imageMode === "url" ? (
-            <input
-              type="url"
-              placeholder="https://example.com/image.jpg"
-              className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-black focus:outline-none"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-            />
-          ) : (
-            <input
-              type="file"
-              accept="image/*"
-              className="w-full text-sm"
-              onChange={(e) => setImage(e.target.files?.[0] ?? null)}
-            />
-          )}
+            {imageMode === "url"
+              ? (
+                <input
+                  type="url"
+                  placeholder="https://example.com/image.jpg"
+                  className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-black focus:outline-none"
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                />
+              )
+              : (
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="w-full text-sm"
+                  onChange={(e) => setImage(e.target.files?.[0] ?? null)}
+                />
+              )}
 
-          <p className="mt-1 text-xs text-gray-400">
-            Optional — you can also add images after creating the product.
-          </p>
-        </section>
+            <p className="mt-1 text-xs text-gray-400">
+              Optional — you can also add images after creating the product.
+            </p>
+          </section>
+        )}
+
+      {(error || categoryError) && (
+        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
+          {error || categoryError}
+        </p>
       )}
-
-      {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</p>}
 
       <div className="flex gap-3 pt-2">
         <button
+          type="button"
           onClick={submit}
           disabled={!isValid || saving}
           className="rounded-lg bg-black px-5 py-2.5 text-sm font-medium text-white disabled:opacity-40"
@@ -378,6 +400,7 @@ export default function ProductForm({ productId }: Props) {
           {saving ? "Saving..." : isEdit ? "Save Changes" : "Create Product"}
         </button>
         <button
+          type="button"
           onClick={() => router.push("/admin/products")}
           className="rounded-lg border px-5 py-2.5 text-sm font-medium"
         >
@@ -442,8 +465,9 @@ function EditVariantsSection({
     setSku(v.sku);
     setColor(v.color);
     setSize(v.size);
-    const unit: "million" | "thousand" =
-      v.price < PRICE_UNIT_MULTIPLIER.million ? "thousand" : "million";
+    const unit: "million" | "thousand" = v.price < PRICE_UNIT_MULTIPLIER.million
+      ? "thousand"
+      : "million";
     setPriceUnit(unit);
     setPrice(String(v.price / PRICE_UNIT_MULTIPLIER[unit]));
     setStockQuantity(String(v.stockQuantity));
@@ -458,8 +482,9 @@ function EditVariantsSection({
     setSku(v.sku);
     setColor(v.color);
     setSize(v.size);
-    const unit: "million" | "thousand" =
-      v.price < PRICE_UNIT_MULTIPLIER.million ? "thousand" : "million";
+    const unit: "million" | "thousand" = v.price < PRICE_UNIT_MULTIPLIER.million
+      ? "thousand"
+      : "million";
     setPriceUnit(unit);
     setPrice(String(v.price / PRICE_UNIT_MULTIPLIER[unit]));
     setStockQuantity(String(v.stockQuantity));
@@ -469,7 +494,8 @@ function EditVariantsSection({
   }
 
   function handleUnitChange(newUnit: "million" | "thousand") {
-    const currentActual = (Number(price) || 0) * PRICE_UNIT_MULTIPLIER[priceUnit];
+    const currentActual = (Number(price) || 0) *
+      PRICE_UNIT_MULTIPLIER[priceUnit];
     setPriceUnit(newUnit);
     setPrice(String(currentActual / PRICE_UNIT_MULTIPLIER[newUnit]));
   }
@@ -478,7 +504,8 @@ function EditVariantsSection({
     setSubmitting(true);
     setError(null);
     try {
-      const actualPrice = (Number(price) || 0) * PRICE_UNIT_MULTIPLIER[priceUnit];
+      const actualPrice = (Number(price) || 0) *
+        PRICE_UNIT_MULTIPLIER[priceUnit];
 
       if (editingKey !== null) {
         // Update a pending (not yet created) variant in place.
@@ -486,17 +513,17 @@ function EditVariantsSection({
           pendingVariants.map((pv) =>
             pv.key === editingKey
               ? {
-                  ...pv,
-                  sku,
-                  color,
-                  size,
-                  price: actualPrice,
-                  stockQuantity: Number(stockQuantity),
-                  imageUrl,
-                  active: variantActive,
-                }
+                ...pv,
+                sku,
+                color,
+                size,
+                price: actualPrice,
+                stockQuantity: Number(stockQuantity),
+                imageUrl,
+                active: variantActive,
+              }
               : pv
-          )
+          ),
         );
       } else if (editingId !== null) {
         await updateVariant(editingId, {
@@ -536,7 +563,13 @@ function EditVariantsSection({
       }
       resetForm();
     } catch (err: unknown) {
-      setError(`${editingId !== null || editingKey !== null ? msg.failedToUpdateVariant : msg.failedToAddVariant}: ${getErrorMessage(err)}`);
+      setError(
+        `${
+          editingId !== null || editingKey !== null
+            ? msg.failedToUpdateVariant
+            : msg.failedToAddVariant
+        }: ${getErrorMessage(err)}`,
+      );
     } finally {
       setSubmitting(false);
     }
@@ -558,7 +591,12 @@ function EditVariantsSection({
         </thead>
         <tbody>
           {pendingVariants.map((pv) => (
-            <tr key={pv.key} className={`border-b align-top ${editingKey === pv.key ? "bg-yellow-50" : ""}`}>
+            <tr
+              key={pv.key}
+              className={`border-b align-top ${
+                editingKey === pv.key ? "bg-yellow-50" : ""
+              }`}
+            >
               <td className="break-words py-2">{pv.sku}</td>
               <td className="break-words py-2">{pv.color}</td>
               <td className="break-words py-2">{pv.size}</td>
@@ -568,17 +606,30 @@ function EditVariantsSection({
               <td className="break-words py-2">{pv.stockQuantity}</td>
               <td className="py-2">{pv.active ? "Yes" : "No"}</td>
               <td className="space-x-2 text-right whitespace-nowrap py-2">
-                <button onClick={() => startEditingPending(pv)} className="text-blue-600">
+                <button
+                  type="button"
+                  onClick={() => startEditingPending(pv)}
+                  className="text-blue-600"
+                >
                   Edit
                 </button>
-                <button onClick={() => setDeletePendingKey(pv.key)} className="text-red-600">
+                <button
+                  type="button"
+                  onClick={() => setDeletePendingKey(pv.key)}
+                  className="text-red-600"
+                >
                   Delete
                 </button>
               </td>
             </tr>
           ))}
           {(product?.variants ?? []).map((v) => (
-            <tr key={v.id} className={`border-b align-top ${editingId === v.id ? "bg-yellow-50" : ""}`}>
+            <tr
+              key={v.id}
+              className={`border-b align-top ${
+                editingId === v.id ? "bg-yellow-50" : ""
+              }`}
+            >
               <td className="break-words py-2">{v.sku}</td>
               <td className="break-words py-2">{v.color}</td>
               <td className="break-words py-2">{v.size}</td>
@@ -588,10 +639,18 @@ function EditVariantsSection({
               <td className="break-words py-2">{v.stockQuantity}</td>
               <td className="py-2">{v.active ? "Yes" : "No"}</td>
               <td className="space-x-2 text-right whitespace-nowrap py-2">
-                <button onClick={() => startEditing(v)} className="text-blue-600">
+                <button
+                  type="button"
+                  onClick={() => startEditing(v)}
+                  className="text-blue-600"
+                >
                   Edit
                 </button>
-                <button onClick={() => setDeleteTarget(v)} className="text-red-600">
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(v)}
+                  className="text-red-600"
+                >
                   Delete
                 </button>
               </td>
@@ -604,7 +663,11 @@ function EditVariantsSection({
         {isEditing && (
           <p className="text-sm font-medium text-gray-600">
             Editing variant <span className="font-semibold">{sku}</span> —{" "}
-            <button onClick={resetForm} className="text-blue-600 underline">
+            <button
+              type="button"
+              onClick={resetForm}
+              className="text-blue-600 underline"
+            >
               Cancel
             </button>
           </p>
@@ -612,7 +675,9 @@ function EditVariantsSection({
 
         <div className="flex gap-3">
           <div className="w-52">
-            <label className="mb-1 block text-xs font-medium text-gray-500">SKU</label>
+            <label className="mb-1 block text-xs font-medium text-gray-500">
+              SKU
+            </label>
             <input
               className="w-full rounded-lg border p-2 disabled:bg-gray-100"
               placeholder="SKU"
@@ -622,7 +687,9 @@ function EditVariantsSection({
             />
           </div>
           <div className="flex-1">
-            <label className="mb-1 block text-xs font-medium text-gray-500">Color</label>
+            <label className="mb-1 block text-xs font-medium text-gray-500">
+              Color
+            </label>
             <input
               className="w-full rounded-lg border p-2"
               placeholder="Color"
@@ -631,7 +698,9 @@ function EditVariantsSection({
             />
           </div>
           <div className="flex-1">
-            <label className="mb-1 block text-xs font-medium text-gray-500">Variant</label>
+            <label className="mb-1 block text-xs font-medium text-gray-500">
+              Variant
+            </label>
             <input
               className="w-full rounded-lg border p-2"
               placeholder="Variant (e.g. 32GB, 1TB, WUXGA OLED)"
@@ -643,7 +712,9 @@ function EditVariantsSection({
 
         <div className="flex items-end gap-3">
           <div className="w-20">
-            <label className="mb-1 block text-xs font-medium text-gray-500">Stock</label>
+            <label className="mb-1 block text-xs font-medium text-gray-500">
+              Stock
+            </label>
             <input
               type="number"
               className="w-full rounded-lg border p-2"
@@ -653,7 +724,9 @@ function EditVariantsSection({
             />
           </div>
           <div className="flex-1">
-            <label className="mb-1 block text-xs font-medium text-gray-500">Price</label>
+            <label className="mb-1 block text-xs font-medium text-gray-500">
+              Price
+            </label>
             <div className="flex items-center gap-1">
               <input
                 type="text"
@@ -669,7 +742,8 @@ function EditVariantsSection({
               <select
                 className="shrink-0 rounded-lg border p-2 text-sm"
                 value={priceUnit}
-                onChange={(e) => handleUnitChange(e.target.value as "million" | "thousand")}
+                onChange={(e) =>
+                  handleUnitChange(e.target.value as "million" | "thousand")}
               >
                 <option value="million">million</option>
                 <option value="thousand">thousand</option>
@@ -685,6 +759,7 @@ function EditVariantsSection({
             Active
           </label>
           <button
+            type="button"
             onClick={handleSubmit}
             disabled={submitting}
             className="rounded-lg bg-black px-5 py-2 text-white disabled:opacity-50"
@@ -701,12 +776,16 @@ function EditVariantsSection({
         description={`Remove variant "${deleteTarget?.sku}"?`}
         confirmText="Delete"
         onConfirm={async () => {
-          if (deleteTarget) {
-            await removeVariant(deleteTarget.id);
-            if (editingId === deleteTarget.id) resetForm();
+          try {
+            if (deleteTarget) {
+              await removeVariant(deleteTarget.id);
+              if (editingId === deleteTarget.id) resetForm();
+            }
+            setDeleteTarget(null);
+            onChanged();
+          } catch (err) {
+            setError(getErrorMessage(err));
           }
-          setDeleteTarget(null);
-          onChanged();
         }}
         onCancel={() => setDeleteTarget(null)}
       />
@@ -714,12 +793,14 @@ function EditVariantsSection({
       <ConfirmDialog
         open={deletePendingKey !== null}
         title="Delete Variant"
-        description={`Remove variant "${pendingVariants.find((pv) => pv.key === deletePendingKey)?.sku}"?`}
+        description={`Remove variant "${
+          pendingVariants.find((pv) => pv.key === deletePendingKey)?.sku
+        }"?`}
         confirmText="Delete"
         onConfirm={() => {
           if (deletePendingKey !== null) {
             onPendingVariantsChange(
-              pendingVariants.filter((pv) => pv.key !== deletePendingKey)
+              pendingVariants.filter((pv) => pv.key !== deletePendingKey),
             );
             if (editingKey === deletePendingKey) resetForm();
           }
@@ -794,13 +875,22 @@ function EditImagesSection({
               <div className="mt-2 flex justify-between text-xs">
                 {!img.primary && (
                   <button
-                    onClick={() => setPrimaryImage(img.id).then(onChanged)}
+                    type="button"
+                    onClick={() =>
+                      setPrimaryImage(img.id).then(onChanged).catch((err) =>
+                        setError(getErrorMessage(err))
+                      )}
                     className="text-blue-600"
                   >
                     Set Primary
                   </button>
                 )}
-                <button onClick={() => setDeleteTarget(img)} className="text-red-600">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDeleteTarget(img)}
+                  className="text-red-600"
+                >
                   Remove
                 </button>
               </div>
@@ -825,38 +915,43 @@ function EditImagesSection({
           </label>
         </div>
 
-        {mode === "url" ? (
-          <div className="flex gap-2">
-            <input
-              type="url"
-              placeholder="https://example.com/image.jpg"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              disabled={submittingUrl}
-              className="flex-1 rounded-lg border p-2"
-            />
-            <button
-              onClick={handleAddByUrl}
-              disabled={submittingUrl || !imageUrl.trim()}
-              className="rounded-lg bg-black px-4 py-2 text-white disabled:opacity-50"
-            >
-              {submittingUrl ? "Adding..." : "Add"}
-            </button>
-          </div>
-        ) : (
-          <>
-            <input
-              type="file"
-              accept="image/*"
-              disabled={uploading}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) handleUpload(file);
-              }}
-            />
-            {uploading && <p className="text-sm text-gray-500">Uploading...</p>}
-          </>
-        )}
+        {mode === "url"
+          ? (
+            <div className="flex gap-2">
+              <input
+                type="url"
+                placeholder="https://example.com/image.jpg"
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                disabled={submittingUrl}
+                className="flex-1 rounded-lg border p-2"
+              />
+              <button
+                type="button"
+                onClick={handleAddByUrl}
+                disabled={submittingUrl || !imageUrl.trim()}
+                className="rounded-lg bg-black px-4 py-2 text-white disabled:opacity-50"
+              >
+                {submittingUrl ? "Adding..." : "Add"}
+              </button>
+            </div>
+          )
+          : (
+            <>
+              <input
+                type="file"
+                accept="image/*"
+                disabled={uploading}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) handleUpload(file);
+                }}
+              />
+              {uploading && (
+                <p className="text-sm text-gray-500">Uploading...</p>
+              )}
+            </>
+          )}
 
         {error && <p className="text-sm text-red-600">{error}</p>}
       </section>
@@ -867,9 +962,13 @@ function EditImagesSection({
         description="Remove this image?"
         confirmText="Delete"
         onConfirm={async () => {
-          if (deleteTarget) await removeImage(deleteTarget.id);
-          setDeleteTarget(null);
-          onChanged();
+          try {
+            if (deleteTarget) await removeImage(deleteTarget.id);
+            setDeleteTarget(null);
+            onChanged();
+          } catch (err) {
+            setError(getErrorMessage(err));
+          }
         }}
         onCancel={() => setDeleteTarget(null)}
       />

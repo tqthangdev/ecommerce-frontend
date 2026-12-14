@@ -1,18 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { Product } from "@/types/product";
 import { deleteProduct } from "@/services/admin/product.admin.service";
 import { getErrorMessage } from "@/lib/api";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { invalidateProductQueries } from "@/lib/queries";
 
 type Props = {
   products: Product[];
-  onDeleted?: () => void | Promise<void>;
 };
 
-export default function ProductTable({ products, onDeleted }: Props) {
+export default function ProductTable({ products }: Props) {
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -36,9 +38,9 @@ export default function ProductTable({ products, onDeleted }: Props) {
       setLoading(true);
       setError("");
       await deleteProduct(selectedProduct.id);
+      await invalidateProductQueries(queryClient);
       setOpen(false);
       setSelectedProduct(null);
-      await onDeleted?.();
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {

@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { msg } from "@/lib/messages";
 import Loading from "@/components/ui/Loading";
 
-import { getProducts } from "@/services/product.service";
+import { productsQuery } from "@/lib/queries";
 import { Product } from "@/types/product";
 
 type Props = {
@@ -29,19 +29,17 @@ export default function ProductRawList({
   size = 8,
   children,
 }: Props) {
-  const query = useQuery({
-    queryKey: ["products", { keyword, categoryId, minPrice, maxPrice, sort, page, size }],
-    queryFn: () =>
-      getProducts({
-        keyword,
-        categoryId: categoryId ? Number(categoryId) : undefined,
-        minPrice: minPrice ? Number(minPrice) : undefined,
-        maxPrice: maxPrice ? Number(maxPrice) : undefined,
-        sort,
-        page: Number(page ?? 1) - 1,
-        size,
-      }),
-  });
+  const query = useQuery(
+    productsQuery({
+      keyword,
+      categoryId: categoryId ? Number(categoryId) : undefined,
+      minPrice: minPrice ? Number(minPrice) : undefined,
+      maxPrice: maxPrice ? Number(maxPrice) : undefined,
+      sort,
+      page: Number(page ?? 1) - 1,
+      size,
+    }),
+  );
 
   const products = query.data?.content ?? [];
   const loading = query.isPending;
@@ -54,7 +52,9 @@ export default function ProductRawList({
   if (error) {
     return (
       <div className="flex justify-center py-20">
-        <p className="text-red-500">{error?.message ?? msg.loadProductsFailed}</p>
+        <p className="text-red-500">
+          {error?.message ?? msg.loadProductsFailed}
+        </p>
       </div>
     );
   }
