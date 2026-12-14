@@ -1,28 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { SquareMinus, SquarePlus } from "lucide-react";
+import { Minus, Plus, ShoppingBag } from "lucide-react";
 import { useCartStore } from "@/stores/cart.store";
 import { useAuthStore } from "@/stores/auth.store";
 import { Product, ProductVariant as ProductVariantType } from "@/types/product";
 import VariantSelector from "./VariantSelector";
 
+const NO_COLOR = "__no_color__";
+
 type Props = {
   product: Product;
-  /** Controlled selected variant (ProductDetail) or undefined for internal state. */
-  selectedVariant?: ProductVariantType;
-  /** Notify the parent when the picked variant changes (for image/price display). */
   onVariantChange?: (variant: ProductVariantType | undefined) => void;
-  /** When set, auto-pick the first in-stock variant (used in the modal). */
   autoSelectInStock?: boolean;
-  /** Called right after a successful add-to-cart (used by the modal to close). */
   onAdded?: (variant: ProductVariantType) => void;
 };
 
 export default function ProductVariant({
   product,
-  selectedVariant: controlledVariant,
   onVariantChange,
   autoSelectInStock = false,
   onAdded,
@@ -31,102 +27,92 @@ export default function ProductVariant({
   const addItem = useCartStore((state) => state.addItem);
   const user = useAuthStore((state) => state.user);
 
-  const variants = (product.variants ?? []).filter((v) => v.active);
-
-  const colors = Array.from(new Set(variants.map((v) => String(v.color))));
-
+  const variants = useMemo(
+    () => (product.variants ?? []).filter((variant) => variant.active),
+    [product.variants],
+  );
   const [selectedColor, setSelectedColor] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
+  const [selectedVariantId, setSelectedVariantId] = useState<number>();
+  const selectedVariantIdRef = useRef<number>();
   const [quantity, setQuantity] = useState(1);
+  const [adding, setAdding] = useState(false);
 
-  // Initialize from the controlled variant (or auto-pick the first in-stock
-  // variant when requested).
   useEffect(() => {
-    if (controlledVariant) {
-      setSelectedColor(String(controlledVariant.color));
-      setSelectedSize(String(controlledVariant.size));
-      return;
-    }
+    const currentSelection = variants.find(
+      (variant) => variant.id === selectedVariantIdRef.current,
+    );
+    const nextVariant = currentSelection && currentSelection.stockQuantity > 0
+      ? currentSelection
+      : (autoSelectInStock
+        ? variants.find((variant) => variant.stockQuantity > 0)
+        : undefined) ?? currentSelection ?? variants[0];
 
-    const preferred = autoSelectInStock
-      ? variants.filter((v) => v.stockQuantity > 0)
-      : variants;
-    const first = preferred[0] ?? variants[0];
+    setSelectedColor(String(nextVariant?.color ?? "").trim());
+    setSelectedSize(String(nextVariant?.size ?? "").trim());
+    selectedVariantIdRef.current = nextVariant?.id;
+    setSelectedVariantId(nextVariant?.id);
+    onVariantChange?.(nextVariant);
+  }, [product.id, variants, autoSelectInStock, onVariantChange]);
 
-    if (!first) {
-      setSelectedColor("");
-      setSelectedSize("");
-      return;
-    }
-
-    setSelectedColor(String(first.color));
-    setSelectedSize(String(first.size));
-    notifyChange(first);
-  }, [product.id]);
-
-  const selectedVariant = variants.find(
-    (v) =>
-      String(v.color) === selectedColor &&
-      String(v.size) === selectedSize
+  const selectedVariant = variants.find((variant) =>
+    variant.id === selectedVariantId
   );
-
   const stock = selectedVariant?.stockQuantity ?? 0;
 
-  function notifyChange(next: ProductVariantType | undefined) {
-    if (onVariantChange) onVariantChange(next);
-  }
+  useEffect(() => {
+    setQuantity((current) =>
+      Math.min(Math.max(current, 1), Math.max(stock, 1))
+    );
+  }, [selectedVariant?.id, stock]);
 
   function handleColorChange(color: string) {
-    setSelectedColor(color);
+    const matchingVariants = variants.filter((variant) => {
+      const variantColor = String(variant.color ?? "").trim();
+      return color === NO_COLOR ? !variantColor : variantColor === color;
+    });
+    const nextVariant =
+      matchingVariants.find((variant) => variant.stockQuantity > 0) ??
+        matchingVariants[0];
 
-    const firstVariant = variants.find(
-      (v) => String(v.color) === color
-    );
-
-    const nextSize = firstVariant ? String(firstVariant.size) : "";
-    setSelectedSize(nextSize);
-
-    notifyChange(
-      variants.find(
-        (v) => String(v.color) === color && String(v.size) === nextSize
-      )
-    );
+    setSelectedColor(color === NO_COLOR ? "" : color);
+    setSelectedSize(String(nextVariant?.size ?? "").trim());
+    selectedVariantIdRef.current = nextVariant?.id;
+    setSelectedVariantId(nextVariant?.id);
+    onVariantChange?.(nextVariant);
   }
 
   function handleSizeChange(size: string) {
-    setSelectedSize(size);
-    notifyChange(
-      variants.find(
-        (v) => String(v.color) === selectedColor && String(v.size) === size
-      )
+    const matchingVariants = variants.filter(
+      (variant) =>
+        String(variant.color ?? "").trim() === selectedColor &&
+        String(variant.size ?? "").trim() === size,
     );
-  }
+    const nextVariant =
+      matchingVariants.find((variant) => variant.stockQuantity > 0) ??
+        matchingVariants[0];
 
-  function decrease() {
-    setQuantity((prev) => Math.max(1, prev - 1));
-  }
-
-  function increase() {
-    setQuantity((prev) => Math.min(stock, prev + 1));
+    setSelectedSize(size);
+    selectedVariantIdRef.current = nextVariant?.id;
+    setSelectedVariantId(nextVariant?.id);
+    onVariantChange?.(nextVariant);
   }
 
   function handleQuantityInput(e: React.ChangeEvent<HTMLInputElement>) {
     const raw = e.target.value;
-
     if (raw === "") {
       setQuantity(1);
       return;
     }
 
-    const parsed = parseInt(raw, 10);
-    if (Number.isNaN(parsed)) return;
-
-    setQuantity(Math.min(Math.max(parsed, 1), Math.max(stock, 1)));
+    const parsed = Number.parseInt(raw, 10);
+    if (!Number.isNaN(parsed)) {
+      setQuantity(Math.min(Math.max(parsed, 1), Math.max(stock, 1)));
+    }
   }
 
   async function addToCart() {
-    if (!selectedVariant) return;
-    if (selectedVariant.stockQuantity <= 0) return;
+    if (!selectedVariant || stock <= 0 || adding) return;
 
     if (!user) {
       router.push("/login?from=/products/" + product.slug);
@@ -134,36 +120,48 @@ export default function ProductVariant({
     }
 
     const primaryImage =
-      product.images?.find((img) => img.primary)?.imageUrl ??
-      product.images?.[0]?.imageUrl;
+      product.images?.find((image) => image.primary)?.imageUrl ??
+        product.images?.[0]?.imageUrl;
 
-    if (onAdded) onAdded(selectedVariant);
-
-    await addItem({
-      product: {
-        ...product,
-        imageUrl: selectedVariant.imageUrl || primaryImage,
-      },
-      variant: selectedVariant,
-      quantity,
-    });
+    setAdding(true);
+    try {
+      await addItem({
+        product: {
+          ...product,
+          imageUrl: selectedVariant.imageUrl || primaryImage,
+        },
+        variant: selectedVariant,
+        quantity,
+      });
+      onAdded?.(selectedVariant);
+    } finally {
+      setAdding(false);
+    }
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between font-semibold">
-        <p>
-          Price:{" "}
-          <span className="text-red-600">
-            {selectedVariant?.price.toLocaleString("vi-VN")} đ
-          </span>
-        </p>
-        <p>
-          Stock:{" "}
-          <span className={stock > 0 ? "text-green-600" : "text-red-500"}>
-            {stock > 0 ? `${stock} in stock` : "Out of stock"}
-          </span>
-        </p>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+            Selected price
+          </p>
+          <p className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
+            {selectedVariant
+              ? `${selectedVariant.price.toLocaleString("vi-VN")} ₫`
+              : "Choose an option"}
+          </p>
+        </div>
+        <span
+          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+            stock > 0
+              ? "bg-emerald-50 text-emerald-700"
+              : "bg-rose-50 text-rose-700"
+          }`}
+          aria-live="polite"
+        >
+          {stock > 0 ? `${stock} in stock` : "Out of stock"}
+        </span>
       </div>
 
       <VariantSelector
@@ -174,64 +172,69 @@ export default function ProductVariant({
         onSizeChange={handleSizeChange}
       />
 
-      <div className="border-t pt-4 relative flex items-center">
-        <h3 className="mr-2 font-semibold">Quantity:</h3>
-        <button
-          onClick={decrease}
-          disabled={quantity <= 1}
-          type="button"
-          aria-label="Decrease quantity"
-          className="transition-colors enabled:hover:text-gray-500 disabled:cursor-not-allowed"
-        >
-          <SquareMinus
-            size={30}
-            className={quantity <= 1 ? "cursor-not-allowed text-gray-300" : "text-gray-900"}
-          />
-        </button>
-        <input
-          type="text"
-          inputMode="numeric"
-          value={quantity}
-          onChange={handleQuantityInput}
-          aria-label="Quantity"
-          className="shrink-0 border-0 bg-transparent text-base  font-normal text-gray-900 focus:outline-none focus:ring-0 max-w-[2.5rem] text-center"
-          required
-        />
-        <button
-          onClick={increase}
-          disabled={stock <= 0}
-          type="button"
-          aria-label="Increase quantity"
-          className="transition-colors enabled:hover:text-gray-500 disabled:cursor-not-allowed"
-        >
-          <SquarePlus
-            size={30}
-            className={stock <= 0 ? "cursor-not-allowed text-gray-300" : "text-gray-900"}
-          />
-        </button>
-      </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <label
+            htmlFor="product-quantity"
+            className="mb-2 block text-sm font-semibold text-slate-700"
+          >
+            Quantity
+          </label>
+          <div className="inline-flex h-11 items-center rounded-xl border border-slate-200 bg-slate-50 p-1">
+            <button
+              onClick={() => setQuantity((current) => Math.max(1, current - 1))}
+              disabled={quantity <= 1}
+              type="button"
+              aria-label="Decrease quantity"
+              className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 transition hover:bg-white hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <Minus size={16} aria-hidden="true" />
+            </button>
+            <input
+              id="product-quantity"
+              type="number"
+              min={1}
+              max={Math.max(stock, 1)}
+              value={quantity}
+              onChange={handleQuantityInput}
+              aria-label="Quantity"
+              className="w-10 border-0 bg-transparent text-center text-sm font-semibold text-slate-900 outline-none focus:ring-0"
+            />
+            <button
+              onClick={() =>
+                setQuantity((current) => Math.min(stock, current + 1))}
+              disabled={stock <= 0 || quantity >= stock}
+              type="button"
+              aria-label="Increase quantity"
+              className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 transition hover:bg-white hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <Plus size={16} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
 
-      <div className="flex items-center justify-between border-t pt-4">
-        <span className="text-gray-600">Subtotal:</span>
-        <span className="font-bold text-red-600">
-          {((selectedVariant?.price ?? 0) * quantity).toLocaleString("vi-VN")} đ
-        </span>
+        <div className="text-right">
+          <p className="text-xs font-medium text-slate-400">Subtotal</p>
+          <p className="mt-1 text-lg font-bold text-slate-950">
+            {((selectedVariant?.price ?? 0) * quantity).toLocaleString("vi-VN")}
+            {" "}
+            ₫
+          </p>
+        </div>
       </div>
 
       <button
+        type="button"
         onClick={addToCart}
-        disabled={!selectedVariant || stock <= 0}
-        className="
-          w-full rounded-lg
-          bg-black px-4 py-3
-          font-semibold text-white
-          transition
-          hover:bg-gray-800
-          disabled:cursor-not-allowed
-          disabled:bg-gray-300
-        "
+        disabled={!selectedVariant || stock <= 0 || adding}
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/15 transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
       >
-        Add to Cart
+        <ShoppingBag size={18} aria-hidden="true" />
+        {adding
+          ? "Adding to cart…"
+          : stock > 0
+          ? "Add to cart"
+          : "Currently unavailable"}
       </button>
     </div>
   );
