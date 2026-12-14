@@ -1,6 +1,6 @@
 import { api, ApiResponse } from "@/lib/api";
 import { request } from "@/lib/request";
-import { Product, ProductVariant, ProductImage } from "@/types/product";
+import { Product, ProductImage, ProductVariant } from "@/types/product";
 import { PageResponse } from "@/types/api";
 
 export interface ProductPayload {
@@ -23,105 +23,109 @@ export interface VariantPayload {
   active?: boolean;
 }
 
-export const getProducts = (
+export const getProducts = async (
   page = 0,
-  size = 10
-): Promise<PageResponse<Product>> =>
-  request(
-    api.get<ApiResponse<PageResponse<Product>>>("/api/admin/products", {
-      params: { page, size },
-    }),
+  size = 10,
+  active?: boolean,
+): Promise<PageResponse<Product>> => {
+  const response = await api.get<ApiResponse<PageResponse<Product>>>(
+    "/api/admin/products",
     {
-      content: [],
-      totalElements: 0,
-      totalPages: 0,
-      number: page,
-      size,
-      page: 0,
-      first: true,
-      last: true,
-      empty: true,
-    } as PageResponse<Product>
+      params: { page, size, ...(active === undefined ? {} : { active }) },
+    },
   );
+
+  if (!response.data.success || !response.data.data) {
+    throw new Error(response.data.message || "Unable to load products.");
+  }
+
+  return response.data.data;
+};
 
 export const getProductById = (id: number): Promise<Product> =>
   request(
     api.get<ApiResponse<Product>>(`/api/admin/products/${id}`),
-    {} as Product
+    {} as Product,
   );
 
 export const createProduct = (
-  payload: ProductPayload
+  payload: ProductPayload,
 ): Promise<Product> =>
   request(
     api.post<ApiResponse<Product>>("/api/admin/products", payload),
-    {} as Product
+    {} as Product,
   );
 
 export type ProductUpdatePayload = Omit<ProductPayload, "variants">;
 
 export const updateProduct = (
   id: number,
-  payload: ProductUpdatePayload
+  payload: ProductUpdatePayload,
 ): Promise<Product> =>
   request(
     api.put<ApiResponse<Product>>(`/api/admin/products/${id}`, payload),
-    {} as Product
+    {} as Product,
   );
 
 export const deleteProduct = async (id: number): Promise<void> => {
-  try {
-    await api.delete(`/api/admin/products/${id}`);
-  } catch {}
+  const response = await api.delete<ApiResponse<null>>(
+    `/api/admin/products/${id}`,
+  );
+
+  if (response.data?.success === false) {
+    throw new Error(response.data.message || "Unable to delete product.");
+  }
 };
 
 export const addVariant = (
   productId: number,
-  payload: VariantPayload
+  payload: VariantPayload,
 ): Promise<ProductVariant> =>
   request(
     api.post<ApiResponse<ProductVariant>>(
       `/api/admin/products/${productId}/variants`,
-      payload
+      payload,
     ),
-    {} as ProductVariant
+    {} as ProductVariant,
   );
 
 export const updateVariant = (
   variantId: number,
-  payload: VariantPayload
+  payload: VariantPayload,
 ): Promise<ProductVariant> =>
   request(
     api.put<ApiResponse<ProductVariant>>(
       `/api/admin/products/variants/${variantId}`,
-      payload
+      payload,
     ),
-    {} as ProductVariant
+    {} as ProductVariant,
   );
 
 export const removeVariant = async (
-  variantId: number
+  variantId: number,
 ): Promise<void> => {
   try {
     await api.delete(`/api/admin/products/variants/${variantId}`);
-  } catch {}
+  } catch {
+    // Preserve the existing best-effort behavior for variant cleanup.
+  }
 };
 
 export const addImageByUrl = (
   productId: number,
-  imageUrl: string
+  imageUrl: string,
 ): Promise<ProductImage> =>
   request(
     api.post<ApiResponse<ProductImage>>(
       `/api/admin/products/${productId}/images`,
-      { imageUrl }
+      { imageUrl },
     ),
-    {} as ProductImage
+    {} as ProductImage,
   );
 
 export const uploadImage = (
   productId: number,
-  file: File
+  file: File,
 ): Promise<ProductImage> => {
   const formData = new FormData();
   formData.append("file", file);
@@ -134,26 +138,28 @@ export const uploadImage = (
         headers: {
           "Content-Type": "multipart/form-data",
         },
-      }
+      },
     ),
-    {} as ProductImage
+    {} as ProductImage,
   );
 };
 
 export const removeImage = async (
-  imageId: number
+  imageId: number,
 ): Promise<void> => {
   try {
     await api.delete(`/api/admin/products/images/${imageId}`);
-  } catch {}
+  } catch {
+    // Preserve the existing best-effort behavior for image cleanup.
+  }
 };
 
 export const setPrimaryImage = (
-  imageId: number
+  imageId: number,
 ): Promise<ProductImage> =>
   request(
     api.put<ApiResponse<ProductImage>>(
-      `/api/admin/products/images/${imageId}/primary`
+      `/api/admin/products/images/${imageId}/primary`,
     ),
-    {} as ProductImage
+    {} as ProductImage,
   );
