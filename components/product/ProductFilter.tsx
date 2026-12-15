@@ -165,7 +165,7 @@ function FilterContent() {
         <button
           type="button"
           onClick={applyPrice}
-          className="mt-5 min-h-11 w-full rounded-[var(--ui-radius-control)] bg-[var(--foreground)] px-4 py-2.5 text-sm font-semibold text-[var(--surface)] transition-colors hover:bg-[var(--primary)]"
+          className="mt-5 min-h-11 w-full rounded-[var(--ui-radius-control)] bg-[var(--primary)] px-4 py-2.5 text-sm font-semibold text-[var(--primary-foreground)] transition-colors hover:bg-[var(--primary-hover)]"
         >
           Apply price range
         </button>
