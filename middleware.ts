@@ -5,7 +5,10 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const refreshToken = request.cookies.get("refresh_token")?.value;
 
-  if (pathname.startsWith("/admin")) {
+  if (
+    pathname.startsWith("/admin") || pathname === "/orders" ||
+    pathname.startsWith("/orders/")
+  ) {
     if (!refreshToken) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("from", pathname);
@@ -25,5 +28,11 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/login", "/register"],
+  matcher: [
+    "/admin/:path*",
+    "/orders",
+    "/orders/:path*",
+    "/login",
+    "/register",
+  ],
 };

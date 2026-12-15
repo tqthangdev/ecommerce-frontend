@@ -4,7 +4,8 @@ import { useAuthStore, User } from "@/stores/auth.store";
 import { useServerStore } from "@/stores/server.store";
 import { msg } from "@/lib/messages";
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:8080";
 
 export interface ApiResponse<T> {
   success: boolean;
@@ -20,7 +21,7 @@ export const api = axios.create({
     "Content-Type": "application/json",
   },
   withCredentials: true,
-})
+});
 
 const refreshApi = axios.create({
   baseURL: "",
@@ -101,7 +102,6 @@ api.interceptors.response.use(
     useServerStore.getState().setOnline();
     return response;
   },
-
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & {
       _retry?: boolean;
@@ -119,15 +119,20 @@ api.interceptors.response.use(
       });
     }
 
-    const isExcludedFromRefresh = AUTH_ENDPOINTS_EXCLUDED_FROM_REFRESH.some((path) =>
-      originalRequest.url?.includes(path)
-    );
+    const isExcludedFromRefresh = AUTH_ENDPOINTS_EXCLUDED_FROM_REFRESH.some((
+      path,
+    ) => originalRequest.url?.includes(path));
 
     if (axios.isCancel(error)) {
       return Promise.reject(error);
     }
 
-    if (error.response.status !== 401 || originalRequest._retry || isExcludedFromRefresh) {
+    if (
+      error.response.status !== 401 ||
+      originalRequest._retry ||
+      isExcludedFromRefresh ||
+      !useAuthStore.getState().hasSession
+    ) {
       return Promise.reject(error);
     }
 
@@ -162,7 +167,6 @@ api.interceptors.response.use(
       originalRequest.headers.set("Authorization", `Bearer ${accessToken}`);
 
       return api(originalRequest);
-
     } catch (err) {
       console.error("Refresh failed:", err);
 
@@ -174,27 +178,34 @@ api.interceptors.response.use(
 
       clearAuth();
 
-      if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+      if (
+        typeof window !== "undefined" && window.location.pathname !== "/login"
+      ) {
         window.location.href = "/login";
       }
 
       return Promise.reject(new Error("Session expired."));
-
     } finally {
       isRefreshing = false;
     }
-  }
+  },
 );
 
 function safeErrorText(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
   const raw = value.trim();
   // Reject HTML documents/fragments before normalization; never expose markup.
-  if (/<!doctype\s+html|<html\b|<head\b|<body\b|<script\b|<style\b|<\/?[a-z][^>]*>/i.test(raw)) return undefined;
+  if (
+    /<!doctype\s+html|<html\b|<head\b|<body\b|<script\b|<style\b|<\/?[a-z][^>]*>/i
+      .test(raw)
+  ) return undefined;
   const text = raw.replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ").trim();
   if (!text || text.length > 500) return undefined;
   if (/stack trace| at [\w.$]+ \(.*:\d+:\d+\)/i.test(text)) return undefined;
-  if (/bearer\s+[a-z0-9._~-]+|access[_ -]?token|refresh[_ -]?token|password\s*[:=]/i.test(text)) return undefined;
+  if (
+    /bearer\s+[a-z0-9._~-]+|access[_ -]?token|refresh[_ -]?token|password\s*[:=]/i
+      .test(text)
+  ) return undefined;
   return text;
 }
 
@@ -203,16 +214,21 @@ function extractErrorText(value: unknown, depth = 0): string | undefined {
   const direct = safeErrorText(value);
   if (direct) return direct;
   if (Array.isArray(value)) {
-    const messages = value.map((item) => extractErrorText(item, depth + 1)).filter((item): item is string => !!item);
+    const messages = value.map((item) => extractErrorText(item, depth + 1))
+      .filter((item): item is string => !!item);
     return messages.length ? [...new Set(messages)].join("; ") : undefined;
   }
   if (typeof value !== "object") return undefined;
   const record = value as Record<string, unknown>;
-  for (const key of ["message", "defaultMessage", "detail", "error", "reason"]) {
+  for (
+    const key of ["message", "defaultMessage", "detail", "error", "reason"]
+  ) {
     const message = extractErrorText(record[key], depth + 1);
     if (message) return message;
   }
-  for (const key of ["errors", "fieldErrors", "violations", "details", "data"]) {
+  for (
+    const key of ["errors", "fieldErrors", "violations", "details", "data"]
+  ) {
     const message = extractErrorText(record[key], depth + 1);
     if (message) return message;
   }
@@ -226,7 +242,11 @@ function extractErrorText(value: unknown, depth = 0): string | undefined {
 function extractValidationDetails(value: unknown): string | undefined {
   if (!value || typeof value !== "object") return undefined;
   const record = value as Record<string, unknown>;
-  const details = ["errors", "fieldErrors", "violations", "details"].map((key) => extractErrorText(record[key])).filter((message): message is string => !!message);
+  const details = ["errors", "fieldErrors", "violations", "details"].map((
+    key,
+  ) => extractErrorText(record[key])).filter((message): message is string =>
+    !!message
+  );
   return details.length ? [...new Set(details)].join("; ") : undefined;
 }
 
@@ -235,18 +255,35 @@ export function getErrorMessage(err: unknown): string {
   if (axios.isAxiosError(err)) {
     const status = err.response?.status;
     const data = err.response?.data;
-    const record = data && typeof data === "object" ? data as Record<string, unknown> : undefined;
+    const record = data && typeof data === "object"
+      ? data as Record<string, unknown>
+      : undefined;
     const topLevelMessage = safeErrorText(record?.message);
     const validationDetails = extractValidationDetails(data);
-    const message = [topLevelMessage, validationDetails].filter((item): item is string => !!item).filter((item, index, all) => all.indexOf(item) === index).join(" · ") || extractErrorText(data);
+    const message =
+      [topLevelMessage, validationDetails].filter((item): item is string =>
+        !!item
+      ).filter((item, index, all) => all.indexOf(item) === index).join(" · ") ||
+      extractErrorText(data);
     let fallback: string;
     switch (status) {
-      case 401: fallback = msg.sessionExpired; break;
-      case 403: fallback = msg.noPermission; break;
-      case 404: fallback = msg.resourceNotFound; break;
-      case 429: fallback = msg.tooManyAttempts; break;
-      case 500: fallback = msg.internalServerError; break;
-      default: fallback = err.response ? msg.requestFailed : msg.unableToConnect;
+      case 401:
+        fallback = msg.sessionExpired;
+        break;
+      case 403:
+        fallback = msg.noPermission;
+        break;
+      case 404:
+        fallback = msg.resourceNotFound;
+        break;
+      case 429:
+        fallback = msg.tooManyAttempts;
+        break;
+      case 500:
+        fallback = msg.internalServerError;
+        break;
+      default:
+        fallback = err.response ? msg.requestFailed : msg.unableToConnect;
     }
     const parts = [message || fallback];
     if (status) parts.push("HTTP " + status);
