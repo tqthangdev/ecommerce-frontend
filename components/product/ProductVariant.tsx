@@ -142,10 +142,10 @@ export default function ProductVariant({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--foreground-subtle)]">
             Selected price
           </p>
-          <p className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
+          <p className="mt-1 text-2xl font-bold tracking-tight text-[var(--primary)]">
             {selectedVariant
               ? `${selectedVariant.price.toLocaleString("vi-VN")} ₫`
               : "Choose an option"}
@@ -175,36 +175,38 @@ export default function ProductVariant({
         <div>
           <label
             htmlFor="product-quantity"
-            className="mb-2 block text-sm font-semibold text-slate-700"
+            className="mb-2 block text-sm font-semibold text-[var(--foreground)]"
           >
             Quantity
           </label>
-          <div className="inline-flex h-11 items-center rounded-xl border border-slate-200 bg-slate-50 p-1">
+          <div className="inline-flex h-11 items-center border border-[var(--border)] bg-[var(--surface-muted)] p-1">
             <button
               onClick={() => setQuantityInput(Math.max(1, quantity - 1))}
               disabled={quantity <= 1}
               type="button"
               aria-label="Decrease quantity"
-              className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 transition hover:bg-white hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-35"
+              className="grid h-9 w-9 place-items-center text-[var(--foreground-muted)] transition hover:bg-[var(--surface)] hover:text-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-35"
             >
               <Minus size={16} aria-hidden="true" />
             </button>
             <input
               id="product-quantity"
-              type="number"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
               min={1}
               max={Math.max(stock, 1)}
               value={quantity}
               onChange={handleQuantityInput}
               aria-label="Quantity"
-              className="w-10 border-0 bg-transparent text-center text-sm font-semibold text-slate-900 outline-none focus:ring-0"
+              className="h-9 w-14 min-w-0 border-0 bg-transparent p-0 text-center text-base font-semibold tabular-nums text-[var(--foreground)] outline-none focus:ring-0"
             />
             <button
               onClick={() => setQuantityInput(Math.min(stock, quantity + 1))}
               disabled={stock <= 0 || quantity >= stock}
               type="button"
               aria-label="Increase quantity"
-              className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 transition hover:bg-white hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-35"
+              className="grid h-9 w-9 place-items-center text-[var(--foreground-muted)] transition hover:bg-[var(--surface)] hover:text-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-35"
             >
               <Plus size={16} aria-hidden="true" />
             </button>
@@ -212,8 +214,10 @@ export default function ProductVariant({
         </div>
 
         <div className="text-right">
-          <p className="text-xs font-medium text-slate-400">Subtotal</p>
-          <p className="mt-1 text-lg font-bold text-slate-950">
+          <p className="text-xs font-medium text-[var(--foreground-subtle)]">
+            Subtotal
+          </p>
+          <p className="mt-1 text-lg font-bold text-[var(--foreground)]">
             {((selectedVariant?.price ?? 0) * quantity).toLocaleString("vi-VN")}
             {" "}
             ₫
@@ -225,7 +229,7 @@ export default function ProductVariant({
         type="button"
         onClick={addToCart}
         disabled={!selectedVariant || stock <= 0 || adding}
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/15 transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 bg-[var(--primary)] px-5 py-3 text-sm font-semibold text-[var(--primary-foreground)] transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[var(--border-strong)] disabled:text-[var(--foreground-subtle)]"
       >
         <ShoppingBag size={18} aria-hidden="true" />
         {adding

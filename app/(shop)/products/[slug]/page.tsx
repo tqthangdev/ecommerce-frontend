@@ -7,8 +7,38 @@ import { AlertCircle, ArrowLeft, RefreshCw } from "lucide-react";
 import ProductDetail from "@/components/product/ProductDetail";
 import { productDetailQuery } from "@/lib/queries";
 import { msg } from "@/lib/messages";
+import type { CSSProperties } from "react";
 import { Product } from "@/types/product";
 import { getErrorMessage } from "@/lib/api";
+
+const productDetailTheme = {
+  "--background": "#f7f6f1",
+  "--surface": "#fffefa",
+  "--surface-muted": "#efede5",
+  "--foreground": "#292b26",
+  "--foreground-muted": "#666960",
+  "--foreground-subtle": "#85877e",
+  "--border": "#e4e0d7",
+  "--border-strong": "#cbc5b9",
+  "--primary": "#9f5037",
+  "--primary-hover": "#843f2d",
+  "--primary-active": "#6e3325",
+  "--primary-foreground": "#fffdf9",
+  "--focus-ring": "rgb(159 80 55 / 30%)",
+  "--color-background": "#f7f6f1",
+  "--color-surface": "#fffefa",
+  "--color-surface-muted": "#efede5",
+  "--color-foreground": "#292b26",
+  "--color-muted": "#666960",
+  "--color-muted-foreground": "#666960",
+  "--color-subtle": "#85877e",
+  "--color-border": "#e4e0d7",
+  "--color-border-strong": "#cbc5b9",
+  "--color-primary": "#9f5037",
+  "--color-primary-hover": "#843f2d",
+  "--color-primary-active": "#6e3325",
+  "--color-primary-foreground": "#fffdf9",
+} as CSSProperties;
 
 function isNotFoundError(error: unknown): boolean {
   if (!error || typeof error !== "object" || !("response" in error)) {
@@ -32,7 +62,8 @@ export default function ProductDetailPage() {
   if (loading) {
     return (
       <main
-        className="mx-auto max-w-7xl px-4 py-8 sm:py-12"
+        style={productDetailTheme}
+        className="mx-auto max-w-7xl bg-[var(--background)] px-4 py-8 text-[var(--foreground)] sm:py-12"
         aria-busy="true"
         aria-label="Loading product"
       >
@@ -53,31 +84,34 @@ export default function ProductDetailPage() {
 
   if (error) {
     return (
-      <main className="mx-auto flex min-h-[55vh] max-w-3xl flex-col items-center justify-center px-4 py-16 text-center">
+      <main
+        style={productDetailTheme}
+        className="mx-auto flex min-h-[55vh] max-w-3xl flex-col items-center justify-center bg-[var(--background)] px-4 py-16 text-center text-[var(--foreground)]"
+      >
         <span className="grid h-14 w-14 place-items-center rounded-2xl bg-rose-50 text-rose-600">
           <AlertCircle size={25} aria-hidden="true" />
         </span>
-        <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-950">
+        <h1 className="mt-5 font-serif text-2xl tracking-tight text-[var(--foreground)]">
           We couldn’t load this product
         </h1>
-        <p className="mt-2 max-w-lg text-sm leading-6 text-slate-500">
+        <p className="mt-2 max-w-lg text-sm leading-6 text-[var(--foreground-muted)]">
           Something interrupted the request. Please try again in a moment.
         </p>
-        <p className="mt-2 max-w-lg break-words text-xs text-slate-400">
+        <p className="mt-2 max-w-lg break-words text-xs text-[var(--foreground-subtle)]">
           {error}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button
             type="button"
             onClick={() => void query.refetch()}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 items-center gap-2 bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
           >
             <RefreshCw size={16} aria-hidden="true" />
             Try again
           </button>
           <Link
             href="/products"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 items-center gap-2 border border-[var(--border-strong)] bg-[var(--surface)] px-5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
           >
             <ArrowLeft size={16} aria-hidden="true" />
             Browse products
@@ -89,11 +123,14 @@ export default function ProductDetailPage() {
 
   if (notFound || !product) {
     return (
-      <main className="mx-auto flex min-h-[55vh] max-w-3xl flex-col items-center justify-center px-4 py-16 text-center">
+      <main
+        style={productDetailTheme}
+        className="mx-auto flex min-h-[55vh] max-w-3xl flex-col items-center justify-center bg-[var(--background)] px-4 py-16 text-center text-[var(--foreground)]"
+      >
         <span className="grid h-14 w-14 place-items-center rounded-2xl bg-slate-100 text-slate-500">
           <AlertCircle size={25} aria-hidden="true" />
         </span>
-        <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-950">
+        <h1 className="mt-5 font-serif text-2xl tracking-tight text-[var(--foreground)]">
           {msg.productNotFound}
         </h1>
         <p className="mt-2 text-sm text-slate-500">
@@ -101,7 +138,7 @@ export default function ProductDetailPage() {
         </p>
         <Link
           href="/products"
-          className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+          className="mt-6 inline-flex min-h-11 items-center gap-2 bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
         >
           <ArrowLeft size={16} aria-hidden="true" />
           Browse products
@@ -111,7 +148,10 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:py-12">
+    <main
+      style={productDetailTheme}
+      className="mx-auto max-w-7xl bg-[var(--background)] px-4 py-8 text-[var(--foreground)] sm:py-12"
+    >
       <ProductDetail product={product} />
     </main>
   );

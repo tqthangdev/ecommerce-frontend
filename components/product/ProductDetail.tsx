@@ -65,25 +65,25 @@ export default function ProductDetail({ product }: Props) {
     <div className="mx-auto max-w-7xl">
       <nav
         aria-label="Breadcrumb"
-        className="mb-6 flex items-center gap-2 text-sm text-slate-500"
+        className="mb-6 flex items-center gap-2 text-sm text-[var(--foreground-muted)]"
       >
         <Link
           href="/products"
-          className="inline-flex items-center gap-2 transition-colors hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-2 transition-colors hover:text-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
         >
           <ArrowLeft size={16} aria-hidden="true" />
           All products
         </Link>
         <span aria-hidden="true">/</span>
-        <span className="truncate font-medium text-slate-700">
+        <span className="truncate font-medium text-[var(--foreground)]">
           {product.name}
         </span>
       </nav>
 
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(380px,0.92fr)] lg:gap-14">
         <section aria-label="Product images" className="min-w-0">
-          <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-gradient-to-br from-slate-50 via-white to-indigo-50/50 p-6 sm:p-10">
-            <span className="absolute left-5 top-5 rounded-full border border-white/80 bg-white/85 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 shadow-sm backdrop-blur">
+          <div className="relative flex aspect-square items-center justify-center overflow-hidden border border-[var(--border)] bg-[var(--surface-muted)] p-6 sm:p-10">
+            <span className="absolute left-5 top-5 border border-[var(--border)] bg-[var(--surface)]/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--foreground-muted)] backdrop-blur">
               Shopora selection
             </span>
             <img
@@ -106,10 +106,10 @@ export default function ProductDetail({ product }: Props) {
                     onClick={() => setSelectedImage(image)}
                     aria-label={`View product image ${index + 1}`}
                     aria-pressed={active}
-                    className={`aspect-square overflow-hidden rounded-2xl border bg-white p-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${
+                    className={`aspect-square overflow-hidden border bg-[var(--surface)] p-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 ${
                       active
-                        ? "border-indigo-500 ring-2 ring-indigo-100"
-                        : "border-slate-200 hover:border-slate-400"
+                        ? "border-[var(--primary)] ring-2 ring-[var(--focus-ring)]"
+                        : "border-[var(--border)] hover:border-[var(--border-strong)]"
                     }`}
                   >
                     <img
@@ -125,36 +125,36 @@ export default function ProductDetail({ product }: Props) {
         </section>
 
         <section className="min-w-0 lg:sticky lg:top-8">
-          <div className="rounded-[1.75rem] border border-slate-200/80 bg-white p-5 shadow-[0_18px_55px_-38px_rgba(15,23,42,0.35)] sm:p-8">
+          <div className="border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-8">
             <div className="flex flex-wrap items-center gap-2">
               {product.category?.name && (
-                <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+                <span className="bg-[var(--surface-muted)] px-3 py-1 text-xs font-semibold text-[var(--primary)]">
                   {product.category.name}
                 </span>
               )}
               {product.brand?.name && (
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                <span className="bg-[var(--surface-muted)] px-3 py-1 text-xs font-semibold text-[var(--foreground-muted)]">
                   {product.brand.name}
                 </span>
               )}
             </div>
 
-            <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-slate-950 sm:text-4xl">
+            <h1 className="mt-4 font-serif text-3xl leading-tight tracking-tight text-[var(--foreground)] sm:text-4xl">
               {product.name}
             </h1>
 
             {product.description && (
-              <p className="mt-4 whitespace-pre-line text-sm leading-7 text-slate-600 sm:text-base">
+              <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[var(--foreground-muted)] sm:text-base">
                 {product.description}
               </p>
             )}
 
-            <div className="mt-6 flex items-end justify-between gap-4 border-y border-slate-100 py-5">
+            <div className="mt-6 flex items-end justify-between gap-4 border-y border-[var(--border)] py-5">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--foreground-subtle)]">
                   Price from
                 </p>
-                <p className="mt-1 text-3xl font-bold tracking-tight text-indigo-700">
+                <p className="mt-1 text-3xl font-bold tracking-tight text-[var(--primary)]">
                   {lowestPrice !== undefined
                     ? (
                       <>
@@ -165,7 +165,7 @@ export default function ProductDetail({ product }: Props) {
                     : "Unavailable"}
                 </p>
               </div>
-              <span className="mb-1 text-right text-xs font-medium text-slate-400">
+              <span className="mb-1 text-right text-xs font-medium text-[var(--foreground-subtle)]">
                 Choose an option below for exact pricing
               </span>
             </div>
@@ -178,11 +178,11 @@ export default function ProductDetail({ product }: Props) {
               />
             </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-3 border-t border-slate-100 pt-5 text-sm text-slate-600 sm:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-3 border-t border-[var(--border)] pt-5 text-sm text-[var(--foreground-muted)] sm:grid-cols-2">
               <div className="flex items-center gap-2.5">
                 <Layers
                   size={18}
-                  className="shrink-0 text-indigo-600"
+                  className="shrink-0 text-[var(--primary)]"
                   aria-hidden="true"
                 />
                 <span>Price varies by option</span>
@@ -190,7 +190,7 @@ export default function ProductDetail({ product }: Props) {
               <div className="flex items-center gap-2.5">
                 <Boxes
                   size={18}
-                  className="shrink-0 text-indigo-600"
+                  className="shrink-0 text-[var(--primary)]"
                   aria-hidden="true"
                 />
                 <span>Stock shown per variant</span>

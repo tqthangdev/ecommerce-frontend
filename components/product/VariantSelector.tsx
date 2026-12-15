@@ -58,15 +58,15 @@ export default function VariantSelector({
     <div className="space-y-5">
       {(colors.length > 0 || hasUnspecifiedColor) && (
         <fieldset>
-          <legend className="mb-2.5 text-sm font-semibold text-slate-800">
+          <legend className="mb-2.5 text-sm font-semibold text-[var(--foreground)]">
             Color
             {selectedColor && (
-              <span className="ml-2 font-normal text-slate-500">
+              <span className="ml-2 font-normal text-[var(--foreground-muted)]">
                 {selectedColor}
               </span>
             )}
             {!selectedColor && hasUnspecifiedColor && (
-              <span className="ml-2 font-normal text-slate-500">
+              <span className="ml-2 font-normal text-[var(--foreground-muted)]">
                 Standard
               </span>
             )}
@@ -78,10 +78,10 @@ export default function VariantSelector({
                 type="button"
                 onClick={() => onColorChange(NO_COLOR)}
                 aria-pressed={!selectedColor}
-                className={`min-h-10 rounded-xl border px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${
+                className={`min-h-10 rounded-xl border px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 ${
                   !selectedColor
-                    ? "border-indigo-600 bg-indigo-50 text-indigo-700 ring-1 ring-indigo-600"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700"
+                    ? "border-[var(--primary)] bg-[var(--surface-muted)] text-[var(--primary)] ring-1 ring-[var(--primary)]"
+                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--foreground-muted)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
                 }`}
               >
                 Standard
@@ -95,10 +95,10 @@ export default function VariantSelector({
                   type="button"
                   onClick={() => onColorChange(color)}
                   aria-pressed={selected}
-                  className={`min-h-10 rounded-xl border px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${
+                  className={`min-h-10 rounded-xl border px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 ${
                     selected
-                      ? "border-indigo-600 bg-indigo-50 text-indigo-700 ring-1 ring-indigo-600"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700"
+                      ? "border-[var(--primary)] bg-[var(--surface-muted)] text-[var(--primary)] ring-1 ring-[var(--primary)]"
+                      : "border-[var(--border)] bg-[var(--surface)] text-[var(--foreground-muted)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
                   }`}
                 >
                   {color}
@@ -111,10 +111,10 @@ export default function VariantSelector({
 
       {sizes.length > 0 && (
         <fieldset>
-          <legend className="mb-2.5 text-sm font-semibold text-slate-800">
+          <legend className="mb-2.5 text-sm font-semibold text-[var(--foreground)]">
             Variant
             {selectedSize && (
-              <span className="ml-2 font-normal text-slate-500">
+              <span className="ml-2 font-normal text-[var(--foreground-muted)]">
                 {selectedSize}
               </span>
             )}
@@ -139,12 +139,12 @@ export default function VariantSelector({
                   disabled={disabled}
                   onClick={() => onSizeChange(size)}
                   aria-pressed={selected}
-                  className={`min-h-10 min-w-12 rounded-xl border px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${
+                  className={`min-h-10 min-w-12 rounded-xl border px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 ${
                     selected
-                      ? "border-indigo-600 bg-indigo-600 text-white shadow-sm"
+                      ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm"
                       : disabled
-                      ? "cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300 line-through"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700"
+                      ? "cursor-not-allowed border-[var(--border)] bg-[var(--surface-muted)] text-[var(--foreground-subtle)] line-through"
+                      : "border-[var(--border)] bg-[var(--surface)] text-[var(--foreground-muted)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
                   }`}
                 >
                   {size}
