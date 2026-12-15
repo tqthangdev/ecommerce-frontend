@@ -1,21 +1,22 @@
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..600&display=swap");
 @import "tailwindcss";
 
 :root {
   color-scheme: light;
 
   /* Semantic color tokens */
-  --background: #f7f8fa;
-  --surface: #ffffff;
-  --surface-muted: #f1f4f8;
-  --foreground: #17202b;
-  --foreground-muted: #687586;
-  --foreground-subtle: #94a3b8;
-  --border: #e5e9ef;
-  --border-strong: #cbd5e1;
-  --primary: #245bdb;
-  --primary-hover: #1949b8;
-  --primary-active: #153d99;
-  --primary-foreground: #ffffff;
+  --background: #f7f6f1;
+  --surface: #fffefa;
+  --surface-muted: #efede5;
+  --foreground: #292b26;
+  --foreground-muted: #666960;
+  --foreground-subtle: #85877e;
+  --border: #e4e0d7;
+  --border-strong: #cbc5b9;
+  --primary: #9f5037;
+  --primary-hover: #843f2d;
+  --primary-active: #713522;
+  --primary-foreground: #fffdf9;
   --success: #15803d;
   --success-surface: #f0fdf4;
   --warning: #b45309;
@@ -25,10 +26,22 @@
   --danger-surface: #fef2f2;
   --info: #0369a1;
   --info-surface: #f0f9ff;
-  --focus-ring: rgb(36 91 219 / 28%);
+  --focus-ring: #9f5037;
+  --surface-dark: #292b26;
+  --surface-dark-raised: #34362f;
+  --foreground-on-dark: #fffefa;
+  --foreground-on-dark-muted: #d5d1c8;
+  --foreground-on-dark-subtle: #b8b5aa;
+  --border-on-dark: #44463f;
+  --accent-on-dark: #d18a70;
+  --motion-in: 150ms;
+  --motion-out: 120ms;
+  --motion-press: 90ms;
+  --motion-panel: 200ms;
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Typography */
-  --font-family-sans: Arial, Helvetica, sans-serif;
+  --font-family-sans: "Archivo", system-ui, sans-serif;
   --font-family-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
@@ -65,6 +78,13 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-active: var(--primary-active);
   --color-primary-foreground: var(--primary-foreground);
+  --color-surface-dark: var(--surface-dark);
+  --color-surface-dark-raised: var(--surface-dark-raised);
+  --color-foreground-on-dark: var(--foreground-on-dark);
+  --color-foreground-on-dark-muted: var(--foreground-on-dark-muted);
+  --color-foreground-on-dark-subtle: var(--foreground-on-dark-subtle);
+  --color-border-on-dark: var(--border-on-dark);
+  --color-accent-on-dark: var(--accent-on-dark);
   --color-success: var(--success);
   --color-success-surface: var(--success-surface);
   --color-warning: var(--warning);
@@ -192,7 +212,7 @@ th {
 }
 
 ::selection {
-  background: rgb(36 91 219 / 18%);
+  background: rgb(159 80 55 / 18%);
 }
 
 @keyframes cart-shake {
@@ -232,4 +252,21 @@ th {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.shopora-mark {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  background: var(--primary);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='6.5' cy='6.5' r='4.5'/%3E%3Ccircle cx='17.5' cy='6.5' r='4.5'/%3E%3Ccircle cx='6.5' cy='17.5' r='4.5'/%3E%3Crect x='13' y='13' width='9' height='9' rx='1.5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='6.5' cy='6.5' r='4.5'/%3E%3Ccircle cx='17.5' cy='6.5' r='4.5'/%3E%3Ccircle cx='6.5' cy='17.5' r='4.5'/%3E%3Crect x='13' y='13' width='9' height='9' rx='1.5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.shopora-mark--footer {
+  width: 0.8em;
+  height: 0.8em;
 }

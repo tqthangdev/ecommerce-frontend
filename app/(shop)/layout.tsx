@@ -1,6 +1,6 @@
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import ScrollToTopButton from "@/components/common/ScrollToTopButton";
+import RouteTransition from "@/components/layout/RouteTransition";
 
 export default function ShopLayout({
   children,
@@ -10,9 +10,10 @@ export default function ShopLayout({
   return (
     <>
       <Header />
-      <main>{children}</main>
+      <main id="top">
+        <RouteTransition>{children}</RouteTransition>
+      </main>
       <Footer />
-      <ScrollToTopButton />
     </>
   );
 }

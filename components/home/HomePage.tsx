@@ -89,11 +89,11 @@ export default function HomePage() {
     <div className="home-page" style={homeTheme}>
       <section className="bg-[#f0eee6]">
         <div
-          className={`mx-auto grid max-w-[1440px] items-center gap-8 px-6 py-12 sm:gap-12 sm:px-10 sm:py-16 lg:min-h-[calc(100svh-4.5rem)] ${
+          className={`mx-auto grid min-h-[100svh] max-w-[1440px] items-center gap-8 px-6 pb-12 pt-24 sm:gap-12 sm:px-10 sm:pb-16 sm:pt-24 lg:pt-[120px] lg:pb-20 ${
             hasSpotlightImage
               ? "lg:grid-cols-[1.02fr_0.98fr] lg:gap-16"
               : "lg:grid-cols-1"
-          } lg:px-16 lg:py-20`}
+          } lg:px-16`}
         >
           <div className="max-w-2xl">
             <p className="mb-8 flex items-center gap-3 text-sm font-medium text-[#62665d]">
