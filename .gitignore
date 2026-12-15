@@ -40,5 +40,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# local tooling and AI design skills
+/.agents/
+/.taste-skill/
+/SKILL.md
+/skills-lock.json
+
 .prettierrc
-.prettierignore.agents/
+.prettierignore
