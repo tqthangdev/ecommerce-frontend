@@ -3,84 +3,118 @@ import FooterAccount from "./FooterAccount";
 
 export default function Footer() {
   return (
-    <footer className="border-t bg-gray-950 text-gray-300">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-14 md:grid-cols-2 lg:grid-cols-5">
-        {/* Brand */}
-        <div className="lg:col-span-2">
-          <Link href="/" className="text-2xl font-bold tracking-tight text-white">
-            Shopora
+    <footer className="closing bg-surface-dark text-foreground-on-dark">
+      <div className="mx-auto w-[calc(100%-48px)] max-w-[1312px]">
+        <section
+          aria-labelledby="footer-close-title"
+          className="grid gap-6 py-12 sm:py-14 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-12 lg:py-16"
+        >
+          <div className="max-w-2xl">
+            <h2
+              id="footer-close-title"
+              className="text-3xl font-medium leading-[1.12] tracking-[-0.04em] sm:text-4xl"
+            >
+              Browse the catalogue.
+            </h2>
+            <p className="mt-4 max-w-xl text-base leading-7 text-foreground-on-dark-muted">
+              Explore products, add your selections to the cart, and keep track
+              of your orders.
+            </p>
+          </div>
+
+          <Link
+            href="/products"
+            className="group inline-flex min-h-11 w-fit items-center justify-center gap-6 bg-primary px-6 text-base font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-accent-on-dark"
+          >
+            View products
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-150 group-hover:translate-x-1"
+            >
+              →
+            </span>
           </Link>
+        </section>
 
-          <p className="mt-4 max-w-sm text-sm leading-6 text-gray-400">
-            Nền tảng mua sắm trực tuyến hiện đại. Cung cấp sản phẩm chất lượng, thanh toán an toàn
-            và trải nghiệm tiện lợi.
-          </p>
-
-          <div className="mt-6 flex gap-4 text-sm">
-            <Link href="#" className="transition hover:text-white">
-              Facebook
-            </Link>
-
-            <Link href="#" className="transition hover:text-white">
-              Instagram
-            </Link>
-
-            <Link href="#" className="transition hover:text-white">
-              Youtube
+        <section
+          aria-label="Shopora directory"
+          className="grid gap-10 border-t border-foreground-on-dark/15 py-10 sm:grid-cols-2 sm:py-12 lg:grid-cols-[minmax(0,1fr)_repeat(3,minmax(0,160px))] lg:gap-8 lg:py-12"
+        >
+          <div>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-3 text-4xl font-medium tracking-[-0.05em] text-foreground-on-dark"
+            >
+              <span
+                className="shopora-mark shopora-mark--footer"
+                aria-hidden="true"
+              />
+              Shopora
             </Link>
           </div>
-        </div>
 
-        {/* Shop */}
-        <div>
-          <h3 className="mb-4 font-semibold text-white">Shop</h3>
-
-          <ul className="space-y-3 text-sm">
-            <li>
-              <Link href="/products" className="transition hover:text-white">
-                Products
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        {/* Account */}
-        <FooterAccount />
-
-        {/* Information */}
-        <div>
-          <h3 className="mb-4 font-semibold text-white">Information</h3>
-
-          <ul className="space-y-3 text-sm text-gray-400">
-            <li>Privacy Policy</li>
-
-            <li>Terms & Conditions</li>
-
-            <li>Shipping Policy</li>
-
-            <li>Return Policy</li>
-          </ul>
-        </div>
-      </div>
-
-      {/* Contact */}
-      <div className="mx-auto max-w-7xl px-6 pb-10">
-        <div className="rounded-xl border border-gray-800 bg-gray-900 px-6 py-5">
-          <div className="flex flex-col gap-3 text-sm md:flex-row md:justify-between">
-            <div>
-              <p className="font-medium text-white">Need help?</p>
-
-              <p className="text-gray-400">support@shopora.com · 0123 456 789</p>
-            </div>
-
-            <p className="text-gray-400">Ho Chi Minh City, Vietnam</p>
+          <div>
+            <h3 className="mb-4 text-base font-medium text-foreground-on-dark">
+              Shop
+            </h3>
+            <ul className="space-y-3 text-base text-foreground-on-dark-muted">
+              <li>
+                <Link
+                  href="/"
+                  className="inline-flex min-h-11 items-center transition-colors hover:text-foreground-on-dark focus-visible:outline-accent-on-dark"
+                >
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/products"
+                  className="inline-flex min-h-11 items-center transition-colors hover:text-foreground-on-dark focus-visible:outline-accent-on-dark"
+                >
+                  Products
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/cart"
+                  className="inline-flex min-h-11 items-center transition-colors hover:text-foreground-on-dark focus-visible:outline-accent-on-dark"
+                >
+                  Cart
+                </Link>
+              </li>
+            </ul>
           </div>
-        </div>
-      </div>
 
-      {/* Copyright */}
-      <div className="border-t border-gray-800 py-5 text-center text-sm text-gray-500">
-        © {new Date().getFullYear()} Ecommerce. All rights reserved.
+          <div>
+            <h3 className="mb-4 text-base font-medium text-foreground-on-dark">
+              Orders
+            </h3>
+            <ul className="space-y-3 text-base text-foreground-on-dark-muted">
+              <li>
+                <Link
+                  href="/orders"
+                  className="inline-flex min-h-11 items-center transition-colors hover:text-foreground-on-dark focus-visible:outline-accent-on-dark"
+                >
+                  My orders
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/checkout"
+                  className="inline-flex min-h-11 items-center transition-colors hover:text-foreground-on-dark focus-visible:outline-accent-on-dark"
+                >
+                  Checkout
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <FooterAccount />
+        </section>
+
+        <div className="pb-6 text-sm text-foreground-on-dark-subtle">
+          <p>© {new Date().getFullYear()} Shopora. All rights reserved.</p>
+        </div>
       </div>
     </footer>
   );
