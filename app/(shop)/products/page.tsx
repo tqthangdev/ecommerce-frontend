@@ -1,7 +1,16 @@
+import type { CSSProperties } from "react";
+import type { Metadata } from "next";
 import ProductSearch from "@/components/product/ProductSearch";
 import ProductSort from "@/components/product/ProductSort";
 import ProductFilter from "@/components/product/ProductFilter";
 import ProductList from "@/components/product/ProductList";
+import { getCategories } from "@/services/category.service";
+
+export const metadata: Metadata = {
+  title: "Products | Shopora",
+  description:
+    "Browse Shopora's product catalogue and filter products by category and price.",
+};
 
 type SearchParams = {
   categoryId?: string;
@@ -16,28 +25,114 @@ type Props = {
   searchParams: Promise<SearchParams>;
 };
 
+const listingTheme = {
+  "--background": "#f7f6f1",
+  "--surface": "#fffefa",
+  "--surface-muted": "#efede5",
+  "--foreground": "#292b26",
+  "--foreground-muted": "#666960",
+  "--foreground-subtle": "#85877e",
+  "--border": "#e4e0d7",
+  "--border-strong": "#cbc5b9",
+  "--primary": "#9f5037",
+  "--primary-hover": "#843f2d",
+  "--primary-active": "#6e3325",
+  "--primary-foreground": "#fffdf9",
+  "--focus-ring": "rgb(159 80 55 / 30%)",
+  "--color-background": "#f7f6f1",
+  "--color-surface": "#fffefa",
+  "--color-surface-muted": "#efede5",
+  "--color-foreground": "#292b26",
+  "--color-muted": "#666960",
+  "--color-muted-foreground": "#666960",
+  "--color-subtle": "#85877e",
+  "--color-border": "#e4e0d7",
+  "--color-border-strong": "#cbc5b9",
+  "--color-primary": "#9f5037",
+  "--color-primary-hover": "#843f2d",
+  "--color-primary-active": "#6e3325",
+  "--color-primary-foreground": "#fffdf9",
+} as CSSProperties;
+
 export default async function ProductsPage({ searchParams }: Props) {
   const params = await searchParams;
+  let resultsHeading = "All products";
+
+  if (params.categoryId) {
+    const categoryId = Number(params.categoryId);
+
+    if (Number.isSafeInteger(categoryId) && categoryId > 0) {
+      try {
+        const categories = await getCategories();
+        const selectedCategory = categories.find(
+          (category) => category.active && category.id === categoryId,
+        );
+
+        if (selectedCategory) {
+          resultsHeading = selectedCategory.name;
+        }
+      } catch {
+        // Keep the generic heading when category data is unavailable.
+      }
+    }
+  }
 
   return (
-    <main className="mx-auto min-h-[60vh] max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="mb-8 flex flex-col gap-5 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Shop all</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Products</h1>
-          <p className="mt-2 text-sm text-slate-500">Browse the collection and find your next favorite.</p>
+    <main
+      className="product-listing mx-auto min-h-[60vh] max-w-[1440px] px-5 pb-16 pt-8 sm:px-8 sm:pb-20 sm:pt-10 lg:px-12"
+      style={listingTheme}
+    >
+      <header className="mb-9 border-b border-[var(--border)] pb-8 sm:mb-11 sm:pb-10">
+        <nav
+          aria-label="Breadcrumb"
+          className="text-xs font-medium text-[var(--foreground-muted)]"
+        >
+          <span>Shopora</span>
+          <span
+            aria-hidden="true"
+            className="mx-2 text-[var(--foreground-subtle)]"
+          >
+            /
+          </span>
+          <span className="text-[var(--primary)]">Products</span>
+        </nav>
+
+        <div className="mt-7 grid items-end gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(300px,430px)] lg:gap-12">
+          <div>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--primary)]">
+              The catalogue
+            </p>
+            <h1 className="font-serif text-[clamp(2.7rem,5vw,4.5rem)] leading-[1.02] tracking-[-0.045em] text-[var(--foreground)]">
+              Product catalogue
+            </h1>
+            <p className="mt-4 max-w-xl text-sm leading-7 text-[var(--foreground-muted)] sm:text-base">
+              Browse the catalogue, narrow the selection and compare product
+              prices.
+            </p>
+          </div>
+          <ProductSearch />
         </div>
-        <ProductSearch />
-      </div>
+      </header>
 
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <p className="text-sm font-medium text-slate-500">Refine your selection</p>
-        <ProductSort />
-      </div>
-
-      <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
+      <div className="grid items-start gap-8 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-10">
         <ProductFilter />
-        <div className="min-w-0">
+
+        <section aria-labelledby="listing-results-title" className="min-w-0">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-5">
+            <div>
+              <p className="mb-1 text-xs font-medium uppercase tracking-[0.14em] text-[var(--foreground-subtle)]">
+                Shopora collection
+              </p>
+              <h2
+                id="listing-results-title"
+                className="font-serif text-2xl tracking-tight text-[var(--foreground)] sm:text-[1.75rem]"
+              >
+                {resultsHeading}
+              </h2>
+            </div>
+            <ProductSort />
+          </div>
+
           <ProductList
             keyword={params.keyword}
             categoryId={params.categoryId}
@@ -46,7 +141,7 @@ export default async function ProductsPage({ searchParams }: Props) {
             sort={params.sort}
             page={params.page}
           />
-        </div>
+        </section>
       </div>
     </main>
   );

@@ -48,8 +48,14 @@ export default function ProductList({
 
   if (error) {
     return (
-      <div className="flex justify-center py-20">
-        <p className="text-red-500">
+      <div
+        className="flex min-h-[300px] flex-col items-center justify-center border border-[var(--border)] bg-[var(--surface)] px-6 py-12 text-center"
+        role="alert"
+      >
+        <h3 className="font-serif text-xl text-[var(--foreground)]">
+          Products could not be loaded
+        </h3>
+        <p className="mt-2 max-w-md text-sm leading-6 text-[var(--foreground-muted)]">
           {error?.message ?? msg.loadProductsFailed}
         </p>
       </div>
@@ -58,10 +64,15 @@ export default function ProductList({
 
   if (products.length === 0) {
     return (
-      <div className="flex min-h-[300px] flex-col items-center justify-center rounded-lg border border-dashed">
-        <h2 className="text-xl font-semibold">No products found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Try changing your filters or search keywords.
+      <div className="flex min-h-[320px] flex-col items-center justify-center border border-dashed border-[var(--border-strong)] bg-[var(--surface)] px-6 py-12 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--primary)]">
+          No matching products
+        </p>
+        <h3 className="mt-3 font-serif text-2xl tracking-tight text-[var(--foreground)]">
+          No products found
+        </h3>
+        <p className="mt-2 max-w-sm text-sm leading-6 text-[var(--foreground-muted)]">
+          Try another search or adjust the category and price filters.
         </p>
       </div>
     );
@@ -94,7 +105,10 @@ export default function ProductList({
   return (
     <>
       {resultStart !== null && resultEnd !== null && (
-        <p className="mb-4 text-sm text-muted-foreground" aria-live="polite">
+        <p
+          className="mb-5 text-xs tabular-nums text-[var(--foreground-muted)]"
+          aria-live="polite"
+        >
           Showing {resultStart}–{resultEnd} of {resultCount} products
         </p>
       )}

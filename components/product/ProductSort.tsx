@@ -22,15 +22,18 @@ export default function ProductSort() {
   }
 
   return (
-    <select
-      value={sort}
-      onChange={(e) => changeSort(e.target.value)}
-      className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-400"
-      aria-label="Sort products"
-    >
-      <option value={DEFAULT_SORT}>Newest</option>
-      <option value="NAME,asc">Name: A-Z</option>
-      <option value="NAME,desc">Name: Z-A</option>
-    </select>
+    <label className="flex items-center gap-3 text-sm text-[var(--foreground-muted)]">
+      <span className="whitespace-nowrap">Sort by</span>
+      <select
+        value={sort}
+        onChange={(e) => changeSort(e.target.value)}
+        className="min-w-[142px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm font-medium text-[var(--foreground)] outline-none transition focus:border-[var(--primary)]"
+        aria-label="Sort products"
+      >
+        <option value={DEFAULT_SORT}>Newest</option>
+        <option value="NAME,asc">Name: A-Z</option>
+        <option value="NAME,desc">Name: Z-A</option>
+      </select>
+    </label>
   );
 }

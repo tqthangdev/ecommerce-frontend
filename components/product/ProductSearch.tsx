@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { X } from "lucide-react";
+import { Search, X } from "lucide-react";
 
 export default function ProductSearch() {
   const router = useRouter();
@@ -34,9 +34,19 @@ export default function ProductSearch() {
   }
 
   return (
-    <div className="flex w-full gap-2 sm:w-auto">
-      <div className="relative">
+    <div className="flex w-full items-center gap-2 sm:min-w-0">
+      <div className="relative min-w-0 flex-1">
+        <label htmlFor="product-search" className="sr-only">
+          Search products
+        </label>
+        <Search
+          size={18}
+          aria-hidden="true"
+          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--foreground-subtle)]"
+        />
         <input
+          id="product-search"
+          type="text"
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           onKeyDown={(e) => {
@@ -44,18 +54,18 @@ export default function ProductSearch() {
               searchProduct();
             }
           }}
-          placeholder="Search products..."
-          className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-4 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-400 sm:w-64"
+          placeholder="Search products"
+          className="h-12 w-full rounded-[var(--ui-radius-control)] border border-[var(--border)] bg-[var(--surface)] py-3 pl-11 pr-10 text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--foreground-subtle)] focus:border-[var(--primary)]"
         />
 
         {keyword && (
           <button
             type="button"
             onClick={clearSearch}
-            className="absolute inset-y-0 right-2 flex items-center text-gray-500 hover:text-black"
+            className="absolute inset-y-0 right-2 grid w-9 place-items-center rounded-full text-[var(--foreground-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
             aria-label="Clear search"
           >
-            <X size={18} />
+            <X size={17} />
           </button>
         )}
       </div>
@@ -63,7 +73,7 @@ export default function ProductSearch() {
       <button
         type="button"
         onClick={() => searchProduct()}
-        className="shrink-0 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800"
+        className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[var(--ui-radius-control)] bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] transition-colors hover:bg-[var(--primary-hover)] active:bg-[var(--primary-active)]"
       >
         Search
       </button>

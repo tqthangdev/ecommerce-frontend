@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
+import { SlidersHorizontal } from "lucide-react";
 import { publicCategoriesQuery } from "@/lib/queries";
 import PriceRangeBar from "./PriceRangeBar";
 
@@ -85,43 +86,72 @@ function FilterContent() {
   }
 
   return (
-    <aside className="h-fit self-start rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h2 className="mb-5 text-lg font-bold tracking-tight text-slate-900">
-        Filter
-      </h2>
+    <aside className="h-fit self-start rounded-[1.25rem] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <SlidersHorizontal
+            size={17}
+            aria-hidden="true"
+            className="text-[var(--primary)]"
+          />
+          <h2 className="text-base font-semibold tracking-tight text-[var(--foreground)]">
+            Filters
+          </h2>
+        </div>
+        {hasActiveSearchOrFilter && (
+          <button
+            type="button"
+            className="text-xs font-semibold text-[var(--primary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--primary-hover)]"
+            onClick={clearAll}
+          >
+            Clear all
+          </button>
+        )}
+      </div>
 
-      <div className="mb-6">
-        <h3 className="mb-3 font-semibold">Category</h3>
-        <div className="space-y-2">
-          <label className="flex cursor-pointer items-center gap-2">
+      <div className="border-t border-[var(--border)] pt-5">
+        <h3 className="mb-4 text-sm font-semibold text-[var(--foreground)]">
+          Category
+        </h3>
+        <div className="space-y-3">
+          <label className="flex min-h-6 cursor-pointer items-center gap-3 text-sm text-[var(--foreground-muted)] transition-colors hover:text-[var(--foreground)]">
             <input
               type="radio"
               name="category"
               checked={!currentCategoryId}
               onChange={() => updateParam("categoryId", "")}
+              className="h-4 w-4 accent-[var(--primary)]"
             />
-            <span>All Categories</span>
+            <span>All categories</span>
           </label>
 
           {categories.map((cat) => (
             <label
               key={cat.id}
-              className="flex cursor-pointer items-center gap-2"
+              className="flex min-h-6 cursor-pointer items-center gap-3 text-sm text-[var(--foreground-muted)] transition-colors hover:text-[var(--foreground)]"
             >
               <input
                 type="radio"
                 name="category"
                 checked={currentCategoryId === String(cat.id)}
                 onChange={() => updateParam("categoryId", String(cat.id))}
+                className="h-4 w-4 accent-[var(--primary)]"
               />
               <span>{cat.name}</span>
             </label>
           ))}
+          {categoriesQuery.isError && (
+            <p className="text-xs text-[var(--foreground-muted)]">
+              Categories could not be loaded.
+            </p>
+          )}
         </div>
       </div>
 
-      <div>
-        <h3 className="mb-3 font-semibold">Price</h3>
+      <div className="mt-7 border-t border-[var(--border)] pt-5">
+        <h3 className="mb-4 text-sm font-semibold text-[var(--foreground)]">
+          Price range
+        </h3>
         <PriceRangeBar
           value={{ min: draftMin, max: draftMax }}
           min={PRICE_RANGE.min}
@@ -135,21 +165,11 @@ function FilterContent() {
         <button
           type="button"
           onClick={applyPrice}
-          className="mt-3 w-full rounded-xl bg-blue-700 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800"
+          className="mt-5 min-h-11 w-full rounded-[var(--ui-radius-control)] bg-[var(--foreground)] px-4 py-2.5 text-sm font-semibold text-[var(--surface)] transition-colors hover:bg-[var(--primary)]"
         >
-          Apply
+          Apply price range
         </button>
       </div>
-
-      {hasActiveSearchOrFilter && (
-        <button
-          type="button"
-          className="mt-4 text-sm text-red-500 hover:text-red-700"
-          onClick={clearAll}
-        >
-          Clear all
-        </button>
-      )}
     </aside>
   );
 }
