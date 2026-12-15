@@ -1,35 +1,43 @@
 import { api, ApiResponse } from "@/lib/api";
-import { request } from "@/lib/request";
+import { request, requestRequired } from "@/lib/request";
 import { Address, AddressRequest } from "@/types/address";
 
 export async function getAddresses(): Promise<Address[]> {
   return request(
     api.get<ApiResponse<Address[]>>("/api/addresses"),
-    []
+    [],
   );
 }
 
 export async function createAddress(
-  payload: AddressRequest
+  payload: AddressRequest,
+  idempotencyKey: string,
 ): Promise<Address> {
-  return request(
-    api.post<ApiResponse<Address>>("/api/addresses", payload),
-    {} as Address
+  return requestRequired(
+    api.post<ApiResponse<Address>>(
+      "/api/addresses",
+      payload,
+      {
+        headers: {
+          "X-Idempotency-Key": idempotencyKey,
+        },
+      },
+    ),
   );
 }
 
 export async function updateAddress(
   id: number,
-  payload: AddressRequest
+  payload: AddressRequest,
 ): Promise<Address> {
   return request(
     api.put<ApiResponse<Address>>(`/api/addresses/${id}`, payload),
-    {} as Address
+    {} as Address,
   );
 }
 
 export async function deleteAddress(
-  id: number
+  id: number,
 ): Promise<void> {
   try {
     await api.delete(`/api/addresses/${id}`);
@@ -37,10 +45,10 @@ export async function deleteAddress(
 }
 
 export async function setDefaultAddress(
-  id: number
+  id: number,
 ): Promise<Address> {
   return request(
     api.put<ApiResponse<Address>>(`/api/addresses/${id}/default`),
-    {} as Address
+    {} as Address,
   );
 }

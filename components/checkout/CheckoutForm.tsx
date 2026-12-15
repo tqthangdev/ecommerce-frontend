@@ -53,6 +53,7 @@ export default function CheckoutForm() {
   const router = useRouter();
   const { items, clear } = useCartStore();
   const submitLock = useRef(false);
+  const addressCreationKey = useRef<string | null>(null);
   const [step, setStep] = useState<CheckoutStep>("checkout");
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<number | null>(
@@ -112,6 +113,7 @@ export default function CheckoutForm() {
     // If the user edits an address after a failed place-order attempt, the
     // next attempt must persist the updated details instead of reusing the old id.
     setCreatedAddressId(null);
+    addressCreationKey.current = null;
   }
 
   function validateCheckoutStep() {
@@ -198,7 +200,12 @@ export default function CheckoutForm() {
       // Persist a newly entered address only after the user confirms the order.
       // Keep its id after a checkout API failure so retrying cannot create a duplicate.
       if (showNewAddress && !addressId) {
-        const created = await createAddress(newAddress);
+        // Keep the same key when the server may have committed but the response
+        // was lost; only an address edit starts a new logical create attempt.
+        const idempotencyKey = addressCreationKey.current ??
+          crypto.randomUUID();
+        addressCreationKey.current = idempotencyKey;
+        const created = await createAddress(newAddress, idempotencyKey);
         addressId = created.id;
         setCreatedAddressId(created.id);
         setAddresses((current) => [...current, created]);
