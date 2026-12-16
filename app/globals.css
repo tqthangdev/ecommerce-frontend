@@ -55,7 +55,7 @@
   --line-height-heading: 1.2;
 
   /* Shape, elevation and spacing */
-  --ui-radius-control: 0.75rem;
+  --ui-radius-control: 0.5rem;
   --ui-radius-card: 1rem;
   --ui-radius-dialog: 1.25rem;
   --ui-radius-pill: 9999px;

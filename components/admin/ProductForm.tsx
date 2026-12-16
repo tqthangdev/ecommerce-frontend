@@ -501,6 +501,12 @@ function EditVariantsSection({
   }
 
   async function handleSubmit() {
+    const stock = Number(stockQuantity);
+    if (stockQuantity.trim() === "" || !Number.isSafeInteger(stock) || stock < 0) {
+      setError("Stock must be a non-negative whole number.");
+      return;
+    }
+
     setSubmitting(true);
     setError(null);
     try {
@@ -717,6 +723,8 @@ function EditVariantsSection({
             </label>
             <input
               type="number"
+              min={0}
+              step={1}
               className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground transition-colors placeholder:text-subtle focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none"
               placeholder="Stock"
               value={stockQuantity}
