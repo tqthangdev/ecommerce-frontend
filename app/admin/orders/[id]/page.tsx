@@ -125,7 +125,7 @@ export default function AdminOrderDetailPage() {
           value={selectedStatus}
           disabled={updating}
           onChange={(e) => handleStatusChange(e.target.value)}
-          className={`rounded border px-3 py-2 font-medium ${STATUS_COLORS[order.status]}`}
+          className={`rounded border px-3 py-2 font-medium focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none ${STATUS_COLORS[order.status]}`}
         >
           {availableStatuses.map((status) => (
             <option key={status} value={status}>
