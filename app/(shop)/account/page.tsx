@@ -177,7 +177,7 @@ export default function AccountPage() {
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <Link
-                    href="/login"
+                    href="/login?from=%2Faccount"
                     className="inline-flex min-h-12 items-center gap-3 bg-[var(--primary)] px-6 text-sm font-semibold text-white hover:bg-[var(--primary-hover)]"
                   >
                     Sign in <ArrowRight size={16} />

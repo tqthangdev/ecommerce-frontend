@@ -33,6 +33,24 @@ const accountTheme = {
   "--focus-ring": "rgb(159 80 55 / 30%)",
 } as React.CSSProperties;
 
+function getSafeReturnPath(): string | null {
+  if (typeof window === "undefined") return null;
+
+  const from = new URLSearchParams(window.location.search).get("from");
+  if (!from || !from.startsWith("/") || from.startsWith("//") || from.includes("\\\\")) {
+    return null;
+  }
+
+  try {
+    const destination = new URL(from, window.location.origin);
+    return destination.origin === window.location.origin
+      ? destination.pathname + destination.search + destination.hash
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const setAuth = useAuthStore((state) => state.setAuth);
@@ -55,7 +73,10 @@ export default function LoginPage() {
       const data = await loginApi(email.trim(), password);
       setAuth(data.user, data.accessToken);
       await syncCart();
-      router.push(canAccessAdmin(data?.user.roles) ? "/admin" : "/");
+      router.push(
+        getSafeReturnPath() ||
+          (canAccessAdmin(data?.user.roles) ? "/admin" : "/"),
+      );
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {

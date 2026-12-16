@@ -39,6 +39,7 @@ async function refreshAccessToken(): Promise<string> {
   const { accessToken, user } = res.data.data;
 
   useAuthStore.getState().setAuth(user, accessToken);
+  useServerStore.getState().setOnline();
 
   return accessToken;
 }
@@ -61,6 +62,11 @@ export function clearAuth() {
     accessToken: null,
     hasSession: false,
   });
+}
+
+function isInvalidSessionError(error: unknown): boolean {
+  return axios.isAxiosError(error) &&
+    (error.response?.status === 401 || error.response?.status === 403);
 }
 
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
@@ -91,8 +97,20 @@ export async function restoreAccessToken(): Promise<boolean> {
   try {
     await refreshAccessToken();
     return true;
-  } catch {
-    clearAuth();
+  } catch (error) {
+    if (isInvalidSessionError(error)) {
+      clearAuth();
+    }
+
+    if (
+      axios.isAxiosError(error) &&
+      (!error.response || error.response.status >= 500)
+    ) {
+      useServerStore.getState().setOffline();
+    } else {
+      useServerStore.getState().setOnline();
+    }
+
     return false;
   }
 }
@@ -178,15 +196,24 @@ api.interceptors.response.use(
 
       pendingQueue = [];
 
-      clearAuth();
-
       if (
-        typeof window !== "undefined" && window.location.pathname !== "/login"
+        axios.isAxiosError(err) &&
+        (!err.response || err.response.status >= 500)
       ) {
-        window.location.href = "/login";
+        useServerStore.getState().setOffline();
       }
 
-      return Promise.reject(new Error("Session expired."));
+      if (isInvalidSessionError(err)) {
+        clearAuth();
+
+        if (
+          typeof window !== "undefined" && window.location.pathname !== "/login"
+        ) {
+          window.location.href = "/login";
+        }
+      }
+
+      return Promise.reject(err);
     } finally {
       isRefreshing = false;
     }

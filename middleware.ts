@@ -14,15 +14,10 @@ export function middleware(request: NextRequest) {
       loginUrl.searchParams.set("from", pathname);
       return NextResponse.redirect(loginUrl);
     }
-    return NextResponse.next();
   }
 
-  if (pathname === "/login" || pathname === "/register") {
-    if (refreshToken) {
-      const from = request.nextUrl.searchParams.get("from");
-      return NextResponse.redirect(new URL(from || "/", request.url));
-    }
-  }
+  // Login and registration must remain reachable even when a stale refresh
+  // cookie exists. The client validates the session with the auth API.
 
   return NextResponse.next();
 }
