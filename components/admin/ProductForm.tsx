@@ -462,16 +462,17 @@ function EditVariantsSection({
   function startEditing(v: ProductVariant) {
     setEditingId(v.id);
     setEditingKey(null);
-    setSku(v.sku);
-    setColor(v.color);
-    setSize(v.size);
-    const unit: "million" | "thousand" = v.price < PRICE_UNIT_MULTIPLIER.million
+    setSku(String(v.sku ?? ""));
+    setColor(String(v.color ?? ""));
+    setSize(String(v.size ?? ""));
+    const variantPrice = Number(v.price ?? 0);
+    const unit: "million" | "thousand" = variantPrice < PRICE_UNIT_MULTIPLIER.million
       ? "thousand"
       : "million";
     setPriceUnit(unit);
-    setPrice(String(v.price / PRICE_UNIT_MULTIPLIER[unit]));
-    setStockQuantity(String(v.stockQuantity));
-    setImageUrl(v.imageUrl ?? "");
+    setPrice(String(variantPrice / PRICE_UNIT_MULTIPLIER[unit]));
+    setStockQuantity(String(v.stockQuantity ?? ""));
+    setImageUrl(String(v.imageUrl ?? ""));
     setVariantActive(v.active);
     setError(null);
   }
@@ -479,16 +480,17 @@ function EditVariantsSection({
   function startEditingPending(v: PendingVariant) {
     setEditingKey(v.key);
     setEditingId(null);
-    setSku(v.sku);
-    setColor(v.color);
-    setSize(v.size);
-    const unit: "million" | "thousand" = v.price < PRICE_UNIT_MULTIPLIER.million
+    setSku(String(v.sku ?? ""));
+    setColor(String(v.color ?? ""));
+    setSize(String(v.size ?? ""));
+    const variantPrice = Number(v.price ?? 0);
+    const unit: "million" | "thousand" = variantPrice < PRICE_UNIT_MULTIPLIER.million
       ? "thousand"
       : "million";
     setPriceUnit(unit);
-    setPrice(String(v.price / PRICE_UNIT_MULTIPLIER[unit]));
-    setStockQuantity(String(v.stockQuantity));
-    setImageUrl(v.imageUrl);
+    setPrice(String(variantPrice / PRICE_UNIT_MULTIPLIER[unit]));
+    setStockQuantity(String(v.stockQuantity ?? ""));
+    setImageUrl(String(v.imageUrl ?? ""));
     setVariantActive(v.active);
     setError(null);
   }
