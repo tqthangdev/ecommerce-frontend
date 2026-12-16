@@ -107,6 +107,12 @@ api.interceptors.response.use(
       _retry?: boolean;
     };
 
+    // A cancelled request (for example, when leaving the Orders page) is not
+    // evidence that the backend is offline. Handle it before checking response.
+    if (axios.isCancel(error)) {
+      return Promise.reject(error);
+    }
+
     if (!error.response) {
       useServerStore.getState().setOffline();
 
@@ -122,10 +128,6 @@ api.interceptors.response.use(
     const isExcludedFromRefresh = AUTH_ENDPOINTS_EXCLUDED_FROM_REFRESH.some((
       path,
     ) => originalRequest.url?.includes(path));
-
-    if (axios.isCancel(error)) {
-      return Promise.reject(error);
-    }
 
     if (
       error.response.status !== 401 ||
