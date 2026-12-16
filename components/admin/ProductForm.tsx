@@ -206,13 +206,13 @@ export default function ProductForm({ productId }: Props) {
   if (loading || loadingBrands || categoriesQuery.isPending) return <Loading />;
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 p-10">
-      <div className="flex items-center justify-between">
+    <main className="mx-auto w-full max-w-3xl space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {isEdit ? "Edit Product" : "Create Product"}
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-muted">
             {isEdit
               ? `Editing product #${productId}`
               : "Add a new product to the catalog."}
@@ -222,15 +222,15 @@ export default function ProductForm({ productId }: Props) {
       </div>
 
       {/* Basic info */}
-      <section className="space-y-5 rounded-xl border bg-white p-6">
-        <h2 className="text-xl font-semibold">Basic Information</h2>
+      <section className="space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-6">
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">Basic Information</h2>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">
+          <label className="mb-1.5 block text-sm font-medium text-foreground">
             Name
           </label>
           <input
-            className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-black focus:outline-none"
+            className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground transition-colors placeholder:text-subtle focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none"
             placeholder="e.g. Classic Cotton Tee"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -238,11 +238,11 @@ export default function ProductForm({ productId }: Props) {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">
+          <label className="mb-1.5 block text-sm font-medium text-foreground">
             Description
           </label>
           <textarea
-            className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-black focus:outline-none"
+            className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground transition-colors placeholder:text-subtle focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none"
             rows={4}
             placeholder="Short product description"
             value={description}
@@ -252,11 +252,11 @@ export default function ProductForm({ productId }: Props) {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">
+            <label className="mb-1.5 block text-sm font-medium text-foreground">
               Category
             </label>
             <select
-              className="w-full rounded-lg border bg-white p-2 focus:ring-2 focus:ring-black focus:outline-none"
+              className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground transition-colors focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none"
               value={selectedCategoryId}
               onChange={(e) => setCategoryId(e.target.value)}
             >
@@ -271,11 +271,11 @@ export default function ProductForm({ productId }: Props) {
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">
+            <label className="mb-1.5 block text-sm font-medium text-foreground">
               Brand
             </label>
             <select
-              className="w-full rounded-lg border bg-white p-2 focus:ring-2 focus:ring-black focus:outline-none"
+              className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground transition-colors focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none"
               value={brandId}
               onChange={(e) => setBrandId(e.target.value)}
             >
@@ -310,11 +310,11 @@ export default function ProductForm({ productId }: Props) {
       </section>
 
       {/* Variants */}
-      <section className="space-y-5 rounded-xl border bg-white p-6">
+      <section className="space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-6">
         <div className="mb-3 flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-semibold">Variants</h2>
-            <p className="text-xs text-gray-400">
+            <h2 className="text-lg font-semibold tracking-tight text-foreground">Variants</h2>
+            <p className="text-xs text-subtle">
               At least one variant is required. Add variants one by one, then
               create the product.
             </p>
@@ -333,8 +333,8 @@ export default function ProductForm({ productId }: Props) {
       {isEdit && product
         ? <EditImagesSection product={product} onChanged={refreshProduct} />
         : (
-          <section className="space-y-4 rounded-xl border bg-white p-6">
-            <h2 className="text-xl font-semibold">Product Image</h2>
+          <section className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-6">
+            <h2 className="text-lg font-semibold tracking-tight text-foreground">Product Image</h2>
 
             <div className="mb-2 flex items-center gap-4 text-sm">
               <label className="flex items-center gap-1.5">
@@ -364,7 +364,7 @@ export default function ProductForm({ productId }: Props) {
                 <input
                   type="url"
                   placeholder="https://example.com/image.jpg"
-                  className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-black focus:outline-none"
+                  className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground transition-colors placeholder:text-subtle focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none"
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
                 />
@@ -378,7 +378,7 @@ export default function ProductForm({ productId }: Props) {
                 />
               )}
 
-            <p className="mt-1 text-xs text-gray-400">
+            <p className="mt-1 text-xs text-subtle">
               Optional — you can also add images after creating the product.
             </p>
           </section>
@@ -395,14 +395,14 @@ export default function ProductForm({ productId }: Props) {
           type="button"
           onClick={submit}
           disabled={!isValid || saving}
-          className="rounded-lg bg-black px-5 py-2.5 text-sm font-medium text-white disabled:opacity-40"
+          className="inline-flex min-h-11 items-center justify-center rounded-control border border-primary bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:border-primary-hover hover:bg-primary-hover active:border-primary-active active:bg-primary-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? "Saving..." : isEdit ? "Save Changes" : "Create Product"}
         </button>
         <button
           type="button"
           onClick={() => router.push("/admin/products")}
-          className="rounded-lg border px-5 py-2.5 text-sm font-medium"
+          className="inline-flex min-h-11 items-center justify-center rounded-control border border-border bg-surface px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           Cancel
         </button>
@@ -579,7 +579,7 @@ function EditVariantsSection({
     <>
       <table className="w-full table-fixed text-left text-sm">
         <thead>
-          <tr className="border-b text-gray-500">
+          <tr className="border-b text-muted">
             <th className="py-2">SKU</th>
             <th className="py-2">Color</th>
             <th className="py-2">Variant</th>
@@ -675,11 +675,11 @@ function EditVariantsSection({
 
         <div className="flex gap-3">
           <div className="w-52">
-            <label className="mb-1 block text-xs font-medium text-gray-500">
+            <label className="mb-1 block text-xs font-medium text-muted">
               SKU
             </label>
             <input
-              className="w-full rounded-lg border p-2 disabled:bg-gray-100"
+              className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none disabled:bg-gray-100"
               placeholder="SKU"
               value={sku}
               disabled={isEditing}
@@ -687,22 +687,22 @@ function EditVariantsSection({
             />
           </div>
           <div className="flex-1">
-            <label className="mb-1 block text-xs font-medium text-gray-500">
+            <label className="mb-1 block text-xs font-medium text-muted">
               Color
             </label>
             <input
-              className="w-full rounded-lg border p-2"
+              className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground transition-colors placeholder:text-subtle focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none"
               placeholder="Color"
               value={color}
               onChange={(e) => setColor(e.target.value)}
             />
           </div>
           <div className="flex-1">
-            <label className="mb-1 block text-xs font-medium text-gray-500">
+            <label className="mb-1 block text-xs font-medium text-muted">
               Variant
             </label>
             <input
-              className="w-full rounded-lg border p-2"
+              className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground transition-colors placeholder:text-subtle focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none"
               placeholder="Variant (e.g. 32GB, 1TB, WUXGA OLED)"
               value={size}
               onChange={(e) => setSize(e.target.value)}
@@ -712,26 +712,26 @@ function EditVariantsSection({
 
         <div className="flex items-end gap-3">
           <div className="w-20">
-            <label className="mb-1 block text-xs font-medium text-gray-500">
+            <label className="mb-1 block text-xs font-medium text-muted">
               Stock
             </label>
             <input
               type="number"
-              className="w-full rounded-lg border p-2"
+              className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground transition-colors placeholder:text-subtle focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none"
               placeholder="Stock"
               value={stockQuantity}
               onChange={(e) => setStockQuantity(e.target.value)}
             />
           </div>
           <div className="flex-1">
-            <label className="mb-1 block text-xs font-medium text-gray-500">
+            <label className="mb-1 block text-xs font-medium text-muted">
               Price
             </label>
             <div className="flex items-center gap-1">
               <input
                 type="text"
                 inputMode="decimal"
-                className="w-full rounded-lg border p-2"
+                className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground transition-colors placeholder:text-subtle focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none"
                 placeholder="Price"
                 value={price}
                 onChange={(e) => {
@@ -740,7 +740,7 @@ function EditVariantsSection({
                 }}
               />
               <select
-                className="shrink-0 rounded-lg border p-2 text-sm"
+                className="shrink-0 rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none text-sm"
                 value={priceUnit}
                 onChange={(e) =>
                   handleUnitChange(e.target.value as "million" | "thousand")}
@@ -762,7 +762,7 @@ function EditVariantsSection({
             type="button"
             onClick={handleSubmit}
             disabled={submitting}
-            className="rounded-lg bg-black px-5 py-2 text-white disabled:opacity-50"
+            className="rounded-lg border border-primary bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
           >
             {submitting ? "Saving..." : isEditing ? "Update" : "+ Add"}
           </button>
@@ -856,12 +856,12 @@ function EditImagesSection({
 
   return (
     <>
-      <section className="space-y-4 rounded-xl border bg-white p-6">
-        <h2 className="text-xl font-semibold">Images</h2>
+      <section className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-6">
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">Images</h2>
 
         <div className="grid grid-cols-4 gap-4">
           {(product.images ?? []).map((img) => (
-            <div key={img.id} className="relative rounded-lg border p-2">
+            <div key={img.id} className="relative rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none">
               <img
                 src={img.imageUrl}
                 alt={img.altText}
@@ -924,13 +924,13 @@ function EditImagesSection({
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
                 disabled={submittingUrl}
-                className="flex-1 rounded-lg border p-2"
+                className="flex-1 rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none"
               />
               <button
                 type="button"
                 onClick={handleAddByUrl}
                 disabled={submittingUrl || !imageUrl.trim()}
-                className="rounded-lg bg-black px-4 py-2 text-white disabled:opacity-50"
+                className="rounded-control border border-primary bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
               >
                 {submittingUrl ? "Adding..." : "Add"}
               </button>
@@ -948,7 +948,7 @@ function EditImagesSection({
                 }}
               />
               {uploading && (
-                <p className="text-sm text-gray-500">Uploading...</p>
+                <p className="text-sm text-muted">Uploading...</p>
               )}
             </>
           )}

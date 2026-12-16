@@ -11,8 +11,8 @@ import {
   getAvailableRoles,
   Role,
 } from "@/services/admin/role.admin.service";
-import BackButton from "@/components/ui/BackButton";
 import { msg } from "@/lib/messages";
+import { getErrorMessage } from "@/lib/api";
 
 type Props = {
   initial?: AdminUser;
@@ -101,32 +101,28 @@ export default function UserForm({ initial, userId }: Props) {
         });
       }
       router.push("/admin/users");
-    } catch (err: any) {
-      setError(
-        err.response?.data?.message ||
-        err.message ||
-        msg.somethingWentWrong
-      );
+    } catch (err: unknown) {
+      setError(getErrorMessage(err) || msg.somethingWentWrong);
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 p-10">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">
+    <main className="mx-auto w-full max-w-3xl space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           {isEdit ? "Edit User" : "Create User"}
         </h1>
         <button
           onClick={() => router.push("/admin/users")}
-          className="rounded-lg border px-4 py-2"
+          className="inline-flex min-h-10 items-center justify-center rounded-control border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           Back to list
         </button>
       </div>
 
-      <section className="space-y-5 rounded-xl border bg-white p-6">
+      <section className="space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-6">
         {error && (
           <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
             {error}
@@ -134,9 +130,9 @@ export default function UserForm({ initial, userId }: Props) {
         )}
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Full Name</label>
+          <label className="mb-1.5 block text-sm font-medium text-foreground">Full Name</label>
           <input
-            className="w-full rounded-lg border p-2"
+            className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground transition-colors placeholder:text-subtle focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none"
             placeholder="Full name"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
@@ -144,10 +140,10 @@ export default function UserForm({ initial, userId }: Props) {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Email</label>
+          <label className="mb-1.5 block text-sm font-medium text-foreground">Email</label>
           <input
             type="email"
-            className="w-full rounded-lg border p-2"
+            className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground transition-colors placeholder:text-subtle focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none"
             placeholder="email@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -155,12 +151,12 @@ export default function UserForm({ initial, userId }: Props) {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">
+          <label className="mb-1.5 block text-sm font-medium text-foreground">
             {isEdit ? "New Password" : "Password"}
           </label>
           <input
             type="password"
-            className="w-full rounded-lg border p-2"
+            className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground transition-colors placeholder:text-subtle focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none"
             placeholder={isEdit ? "Leave empty to keep current password" : "Password"}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -168,11 +164,11 @@ export default function UserForm({ initial, userId }: Props) {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Role</label>
+          <label className="mb-1.5 block text-sm font-medium text-foreground">Role</label>
           <select
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            className="w-full rounded-lg border p-2"
+            className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-foreground transition-colors placeholder:text-subtle focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none"
           >
             {roles.map((item) => (
               <option key={item.name} value={item.name}>
@@ -195,13 +191,13 @@ export default function UserForm({ initial, userId }: Props) {
           <button
             onClick={submit}
             disabled={saving}
-            className="rounded-lg bg-black p-3 text-white disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center rounded-control border border-primary bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:border-primary-hover hover:bg-primary-hover active:border-primary-active active:bg-primary-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? "Saving..." : isEdit ? "Save Changes" : "Create"}
           </button>
           <button
             onClick={() => router.push("/admin/users")}
-            className="rounded-lg border p-3"
+            className="inline-flex min-h-11 items-center justify-center rounded-control border border-border bg-surface px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Cancel
           </button>

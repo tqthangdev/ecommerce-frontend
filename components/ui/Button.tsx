@@ -11,13 +11,13 @@ const variants = {
   primary:
     "border border-primary bg-primary text-primary-foreground hover:border-primary-hover hover:bg-primary-hover active:border-primary-active active:bg-primary-active",
   secondary:
-    "border border-border bg-surface-muted text-foreground hover:border-border-strong hover:bg-surface active:bg-surface-muted",
+    "border border-border bg-surface-selected text-foreground hover:border-border-strong hover:bg-surface-muted active:bg-surface-selected",
   outline:
-    "border border-border-strong bg-surface text-foreground hover:border-border-strong hover:bg-surface-muted active:bg-surface-muted",
+    "border border-border-strong bg-surface text-foreground hover:border-border-strong hover:bg-surface-selected active:bg-surface-muted",
   danger:
     "border border-danger bg-danger text-white hover:border-danger-hover hover:bg-danger-hover active:border-danger-hover active:bg-danger-hover",
   ghost:
-    "border border-transparent bg-transparent text-foreground shadow-none hover:bg-surface-muted active:bg-surface-muted",
+    "border border-transparent bg-transparent text-foreground shadow-none hover:bg-surface-selected active:bg-surface-muted",
 };
 
 const sizes = {

@@ -22,7 +22,7 @@ export default function AdminCategoriesPage() {
         </h1>
         <Link
           href="/admin/categories/create"
-          className="inline-flex items-center justify-center rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800"
+          className="inline-flex min-h-10 items-center justify-center rounded-control border border-primary bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:border-primary-hover hover:bg-primary-hover active:border-primary-active active:bg-primary-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           + Add Category
         </Link>

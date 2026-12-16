@@ -7,6 +7,7 @@ import { PageResponse } from "@/types/api";
 import { getErrorMessage } from "@/lib/api";
 import { msg } from "@/lib/messages";
 import Loading from "@/components/ui/Loading";
+import Pagination from "@/components/ui/Pagination";
 import Link from "next/link";
 
 const STATUS_TRANSITIONS: Record<string, string[]> = {
@@ -69,9 +70,6 @@ export default function AdminOrdersPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-
-    setLoading(true);
-    setError("");
 
     getAdminOrders(
       page,
@@ -147,7 +145,10 @@ export default function AdminOrdersPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Orders</h1>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Orders</h1>
+          <p className="mt-1 text-sm text-slate-500">Review and update customer orders.</p>
+        </div>
       </div>
 
       {/* Filters */}
@@ -158,16 +159,20 @@ export default function AdminOrdersPage() {
           onChange={(e) => {
             setKeyword(e.target.value);
             setPage(0);
+            setLoading(true);
+            setError("");
           }}
-          className="w-full rounded-xl border border-slate-200 px-3 py-2.5 sm:w-64"
+          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 sm:w-64 focus-visible:outline-none focus-visible:shadow-none"
         />
         <select
           value={statusFilter}
           onChange={(e) => {
             setStatusFilter(e.target.value);
             setPage(0);
+            setLoading(true);
+            setError("");
           }}
-          className="rounded-xl border border-slate-200 px-3 py-2.5"
+          className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-visible:outline-none focus-visible:shadow-none"
         >
           <option value="">All statuses</option>
           {ALL_STATUSES.map((s) => (
@@ -182,25 +187,25 @@ export default function AdminOrdersPage() {
       {loading ? (
         <Loading />
       ) : !data || data.totalElements === 0 ? (
-        <p className="py-10 text-center text-gray-500">{msg.noOrders}</p>
+        <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-12 text-center text-sm text-slate-500">{msg.noOrders}</div>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><table className="w-full min-w-[900px] text-sm">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm"><table className="w-full min-w-[900px] text-sm">
             <thead>
-              <tr className="border-b text-left font-medium text-gray-500">
-                <th className="pr-4 pb-3">Order #</th>
-                <th className="pr-4 pb-3">Customer</th>
-                <th className="pr-4 pb-3">Date</th>
-                <th className="pr-4 pb-3">Total</th>
-                <th className="pr-4 pb-3">Payment</th>
-                <th className="pr-4 pb-3">Status</th>
-                <th className="pb-3">Actions</th>
+              <tr className="border-b border-slate-100 bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <th className="px-4 py-3">Order #</th>
+                <th className="px-4 py-3">Customer</th>
+                <th className="px-4 py-3">Date</th>
+                <th className="px-4 py-3">Total</th>
+                <th className="px-4 py-3">Payment</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Actions</th>
               </tr>
             </thead>
             <tbody>
               {(data?.content ?? []).map((order) => (
-                <tr key={order.id} className="border-b hover:bg-slate-50">
-                  <td className="py-3 pr-4">
+                <tr key={order.id} className="border-b border-slate-100 transition-colors hover:bg-slate-50/70">
+                  <td className="px-4 py-3">
                     <Link
                       href={`/admin/orders/${order.id}`}
                       className="font-mono font-semibold hover:underline"
@@ -208,15 +213,15 @@ export default function AdminOrdersPage() {
                       {order.orderNumber}
                     </Link>
                   </td>
-                  <td className="py-3 pr-4">
+                  <td className="px-4 py-3">
                     <div className="font-medium">{order.shippingAddress.recipientName}</div>
                     <div className="text-xs text-gray-500">{order.shippingAddress.phone}</div>
                   </td>
-                  <td className="py-3 pr-4 text-gray-500">{formatDate(order.createdAt)}</td>
-                  <td className="py-3 pr-4 font-semibold">
+                  <td className="px-4 py-3 text-slate-500">{formatDate(order.createdAt)}</td>
+                  <td className="px-4 py-3 text-right font-semibold tabular-nums">
                     {order.totalAmount.toLocaleString("vi-VN")} đ
                   </td>
-                  <td className="py-3 pr-4 text-xs">
+                  <td className="px-4 py-3 text-xs">
                     <div>{order.paymentMethod}</div>
                     <div
                       className={`font-medium ${order.paymentStatus === "PAID" ? "text-green-600" : "text-yellow-600"}`}
@@ -224,7 +229,7 @@ export default function AdminOrdersPage() {
                       {order.paymentStatus}
                     </div>
                   </td>
-                  <td className="py-3 pr-4">
+                  <td className="px-4 py-3">
                     <select
                       value={order.status}
                       disabled={updatingId === order.id}
@@ -235,7 +240,7 @@ export default function AdminOrdersPage() {
                           e.target.value as OrderStatus
                         )
                       }
-                      className={`rounded border px-2 py-1 text-xs font-medium ${STATUS_COLORS[order.status]}`}
+                      className={`rounded-md border border-transparent px-2.5 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:shadow-none focus-visible:border-current ${STATUS_COLORS[order.status] ?? "bg-slate-100 text-slate-700"}`}
                     >
                       {[
                         order.status,
@@ -250,10 +255,10 @@ export default function AdminOrdersPage() {
                       ))}
                     </select>
                   </td>
-                  <td className="py-3">
+                  <td className="px-4 py-3">
                     <Link
                       href={`/admin/orders/${order.id}`}
-                      className="text-sm text-blue-600 hover:underline"
+                      className="text-sm font-semibold text-primary hover:text-primary-hover hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                       View
                     </Link>
@@ -264,27 +269,21 @@ export default function AdminOrdersPage() {
           </table></div>
 
           {/* Pagination */}
-          {data.totalPages > 1 && (
-            <div className="flex justify-center gap-2 pt-4">
-              <button
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
-                disabled={data.first}
-                className="rounded border px-4 py-2 disabled:opacity-40"
-              >
-                Previous
-              </button>
-              <span className="px-4 py-2 text-sm text-gray-500">
-                Page {data.page + 1} of {data.totalPages}
-              </span>
-              <button
-                onClick={() => setPage((p) => p + 1)}
-                disabled={data.last}
-                className="rounded border px-4 py-2 disabled:opacity-40"
-              >
-                Next
-              </button>
-            </div>
-          )}
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-slate-500">
+              Page {data.page + 1} of {data.totalPages} · {data.totalElements} orders
+            </p>
+            <Pagination
+              currentPage={page + 1}
+              totalPages={data.totalPages}
+              onPageChange={(nextPage) => {
+                setPage(nextPage - 1);
+                setLoading(true);
+                setError("");
+              }}
+              disabled={loading}
+            />
+          </div>
         </>
       )}
     </div>

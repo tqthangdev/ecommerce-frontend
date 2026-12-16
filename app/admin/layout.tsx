@@ -22,11 +22,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (!initialized || !user || !canAdmin) return null;
 
   return (
-    <div className="min-h-screen bg-slate-50 md:flex">
+    <div className="min-h-screen bg-background text-foreground md:flex">
       <Sidebar />
       <div className="min-w-0 flex-1">
         <Topbar />
-        <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
+          {children}
+        </main>
       </div>
     </div>
   );

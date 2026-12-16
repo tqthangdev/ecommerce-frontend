@@ -8,6 +8,7 @@
   --background: #f7f6f1;
   --surface: #fffefa;
   --surface-muted: #efede5;
+  --surface-selected: #e2e8f0;
   --foreground: #292b26;
   --foreground-muted: #666960;
   --foreground-subtle: #85877e;
@@ -68,6 +69,7 @@
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-surface-selected: var(--surface-selected);
   --color-foreground: var(--foreground);
   --color-muted: var(--foreground-muted);
   --color-muted-foreground: var(--foreground-muted);

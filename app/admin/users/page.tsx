@@ -120,7 +120,7 @@ export default function UsersPage() {
             User List
           </h2>
 
-          <Link href="/admin/users/create" className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">
+          <Link href="/admin/users/create" className="inline-flex min-h-10 items-center justify-center rounded-control border border-primary bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:border-primary-hover hover:bg-primary-hover active:border-primary-active active:bg-primary-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
             + Add User
           </Link>
         </div>
