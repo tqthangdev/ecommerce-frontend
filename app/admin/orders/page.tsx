@@ -162,7 +162,7 @@ export default function AdminOrdersPage() {
             setLoading(true);
             setError("");
           }}
-          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 sm:w-64 focus-visible:outline-none focus-visible:shadow-none"
+          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 sm:w-64 focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none"
         />
         <select
           value={statusFilter}
@@ -172,7 +172,7 @@ export default function AdminOrdersPage() {
             setLoading(true);
             setError("");
           }}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-visible:outline-none focus-visible:shadow-none"
+          className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none"
         >
           <option value="">All statuses</option>
           {ALL_STATUSES.map((s) => (
@@ -208,7 +208,7 @@ export default function AdminOrdersPage() {
                   <td className="px-4 py-3">
                     <Link
                       href={`/admin/orders/${order.id}`}
-                      className="font-mono font-semibold hover:underline"
+                      className="font-mono font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                       {order.orderNumber}
                     </Link>
@@ -240,7 +240,7 @@ export default function AdminOrdersPage() {
                           e.target.value as OrderStatus
                         )
                       }
-                      className={`rounded-md border border-transparent px-2.5 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:shadow-none focus-visible:border-current ${STATUS_COLORS[order.status] ?? "bg-slate-100 text-slate-700"}`}
+                      className={`rounded-md border border-transparent px-2.5 py-1.5 text-xs font-medium focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-none focus-visible:border-current ${STATUS_COLORS[order.status] ?? "bg-slate-100 text-slate-700"}`}
                     >
                       {[
                         order.status,
